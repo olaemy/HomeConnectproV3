@@ -1,53 +1,112 @@
 "use client"
 
 import Link from "next/link"
-import { Heart, Home, Plus, MessageCircle, User, Settings } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { Heart, Plus, MessageCircle, User, Settings, Building2, Search, Home } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CityLogo } from "@/components/ui/city-logo"
+import { useRole } from "@/hooks/use-role"
 
 interface DesktopSidebarProps {
   activeTab: string
 }
 
 export function DesktopSidebar({ activeTab }: DesktopSidebarProps) {
-  const navigation = [
-    { id: "home", href: "/discover", label: "Discover", icon: Home },
-    { id: "add", href: "/add", label: "Add Listing", icon: Plus },
-    { id: "properties", href: "/my-properties", label: "My Properties", icon: null },
-    { id: "recs", href: "/recommendations", label: "Recommendations", icon: Heart },
-    { id: "chats", href: "/chats", label: "Messages", icon: MessageCircle },
-    { id: "profile", href: "/profile", label: "Profile", icon: User },
-  ]
+  const pathname = usePathname()
+  const { role } = useRole()
+
+  const getNavigationForRole = () => {
+    const baseNavigation = [
+      { id: "discover", href: "/discover", label: "Discover", icon: Search },
+      { id: "add", href: "/add", label: "Add Listing", icon: Plus },
+      { id: "recs", href: "/recommendations", label: "Recommendations", icon: Heart },
+      { id: "chats", href: "/chats", label: "Messages", icon: MessageCircle },
+    ]
+
+    // Add role-specific navigation
+    if (role === "manager" || role === "owner") {
+      baseNavigation.splice(2, 0, {
+        id: "properties",
+        href: "/my-properties",
+        label: "My Properties",
+        icon: Building2,
+      })
+    } else if (role === "tenant") {
+      baseNavigation.splice(2, 0, {
+        id: "my-homes",
+        href: "/my-homes",
+        label: "My Homes",
+        icon: Home,
+      })
+    }
+
+    baseNavigation.push({ id: "profile", href: "/profile", label: "Profile", icon: User })
+
+    return baseNavigation
+  }
+
+  const navigation = getNavigationForRole()
+
+  const isActiveRoute = (href: string) => {
+    return pathname === href || pathname.startsWith(href + "/")
+  }
 
   return (
-    <div className="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 h-full flex flex-col">
+    <div className="w-64 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-r border-white/20 dark:border-gray-800/20 h-full flex flex-col">
       {/* Logo */}
-      <div className="p-6 border-b border-gray-200 dark:border-gray-800">
-        <div className="flex items-center">
-          <CityLogo className="text-purple-600 mr-2" size={32} />
-          <span className="text-xl font-bold">HouseApp</span>
-        </div>
+      <div className="p-6 border-b border-white/20 dark:border-gray-800/20">
+        <Link href="/discover" className="flex items-center group">
+          <CityLogo className="text-purple-600 mr-2 transition-all duration-200 group-hover:scale-110" size={32} />
+          <span className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            HouseApp
+          </span>
+        </Link>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 p-4">
         <div className="space-y-2">
-          {navigation.map((item) => (
-            <Link key={item.id} href={item.href}>
-              <Button variant={activeTab === item.id ? "default" : "ghost"} className="w-full justify-start">
-                {item.icon && <item.icon className="mr-3 h-4 w-4" />}
-                {item.label}
-              </Button>
-            </Link>
-          ))}
+          {navigation.map((item) => {
+            const isActive = isActiveRoute(item.href)
+
+            return (
+              <Link key={item.id} href={item.href}>
+                <Button
+                  variant={isActive ? "default" : "ghost"}
+                  className={`w-full justify-start transition-all duration-200 group ${
+                    isActive
+                      ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/40 hover:scale-105 active:scale-95"
+                      : "hover:bg-gradient-to-r hover:from-purple-500/10 hover:to-pink-500/10 hover:text-purple-600 dark:hover:text-purple-400 hover:scale-105 active:scale-95"
+                  }`}
+                  data-active={isActive}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  {item.icon && (
+                    <item.icon
+                      className={`mr-3 h-4 w-4 transition-all duration-200 ${
+                        isActive
+                          ? "text-white"
+                          : "text-gray-600 dark:text-gray-400 group-hover:text-purple-500 group-hover:scale-110"
+                      }`}
+                    />
+                  )}
+                  {item.label}
+                  {isActive && <div className="absolute inset-0 bg-white/10 rounded-md pointer-events-none" />}
+                </Button>
+              </Link>
+            )
+          })}
         </div>
       </nav>
 
       {/* Settings */}
-      <div className="p-4 border-t border-gray-200 dark:border-gray-800">
+      <div className="p-4 border-t border-white/20 dark:border-gray-800/20">
         <Link href="/settings">
-          <Button variant="ghost" className="w-full justify-start">
-            <Settings className="mr-3 h-4 w-4" />
+          <Button
+            variant="ghost"
+            className="w-full justify-start hover:bg-gradient-to-r hover:from-purple-500/10 hover:to-pink-500/10 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-200 hover:scale-105 active:scale-95 group"
+          >
+            <Settings className="mr-3 h-4 w-4 text-gray-600 dark:text-gray-400 group-hover:text-purple-500 group-hover:scale-110 transition-all duration-200" />
             Settings
           </Button>
         </Link>

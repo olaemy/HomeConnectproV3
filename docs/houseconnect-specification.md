@@ -48,7 +48,7 @@ HouseConnect is a comprehensive Nigerian-focused house and facility management p
 ## Core Features
 
 ### 1. Property Discovery & Matching
-- **Advanced Property Listings**: Comprehensive property database with high-quality photos, virtual tours, and detailed specifications
+- **Advanced Property Listings**: High-impact media galleries with photos, videos, and optional 360° tours
 - **Smart Filtering System**: Location, price range, amenities, property type, proximity to landmarks
 - **Roommate Matching**: Tinder-style swipe interface for compatible roommate discovery
 - **Compatibility Algorithm**: Lifestyle preferences, budget alignment, cleanliness standards, social habits
@@ -82,6 +82,13 @@ HouseConnect is a comprehensive Nigerian-focused house and facility management p
 - **Community Forum**: Neighborhood discussions and local insights
 - **Local Recommendations**: Nearby amenities, services, and attractions
 - **Safety Alerts**: Community-driven safety notifications
+
+### 7. Universal Property Management
+- **My Properties Dashboard**: Comprehensive property management for all users (not just agents)
+- **Tenant Management**: Active tenant tracking, invite generation, and communication tools
+- **Revenue Tracking**: Monthly revenue reports and occupancy analytics
+- **Maintenance Coordination**: Reminder creation and broadcast messaging capabilities
+- **Property Analytics**: Views, inquiries, and performance metrics
 
 ## User Flows
 
@@ -129,29 +136,44 @@ Property Listing → Tenant Screening → Lease Management → Maintenance Coord
 - **Tenant Relations**: Communication tools and lease tracking
 - **Maintenance Oversight**: Service provider coordination and quality control
 
+### 6. Property Management Flow
+\`\`\`
+My Properties Dashboard → Property Selection → Detailed Property View → Tenant Management → Revenue Reports → Maintenance Coordination
+\`\`\`
+- **Property Overview**: Analytics, tenant lists, and quick actions
+- **Media Management**: High-impact galleries with photos, videos, and 360° tours
+- **Tenant Communication**: Individual messaging and broadcast capabilities
+- **Financial Tracking**: Revenue reports and payment history
+
 ## Design Language
 
 ### Visual Identity
-- **Modern Nigerian Aesthetic**: Vibrant colors inspired by Nigerian culture (green, white, rich oranges, deep blues)
-- **Fluid Interface**: Smooth animations and transitions
+- **Modern Purple Aesthetic**: Vibrant purple gradients and pink accents creating a premium feel
+- **Fluid Interface**: Smooth animations, parallax scrolling, and microinteractions
 - **Minimal Design**: Clean, uncluttered layouts with purposeful white space
-- **Floating Elements**: Floating action buttons and interactive elements
-- **Community-Driven Feel**: Warm, welcoming, and inclusive design elements
+- **Interactive Elements**: Hover effects, scaling animations, and touch-friendly targets
+- **Professional Polish**: High-end feel with sophisticated color transitions
 
 ### UI/UX Principles
-- **Mobile-First Design**: Optimized for Nigerian mobile usage patterns
-- **Accessibility**: Support for multiple Nigerian languages and accessibility standards
-- **Offline Capability**: Core features available with limited connectivity
-- **Fast Loading**: Optimized for varying internet speeds across Nigeria
+- **Mobile-First Design**: Optimized for Nigerian mobile usage patterns with responsive breakpoints
+- **Accessibility**: WCAG AA compliance with proper contrast ratios and keyboard navigation
+- **Performance**: Smooth animations under 300ms with reduced motion support
+- **Touch Targets**: Minimum 44px touch targets for mobile usability
+
+### Enhanced Navigation System
+- **Desktop Navigation**: Sidebar with dedicated "My Properties" section
+- **Mobile Navigation**: "Mine" dropup button revealing "My Profile" and "My Properties" options
+- **Responsive Design**: Seamless experience across all device sizes
+- **Accessibility**: Full keyboard navigation and screen reader support
 
 ### Color Palette
-- **Primary**: Nigerian Green (#008751)
-- **Secondary**: Warm Orange (#FF8C00)
-- **Accent**: Deep Blue (#003366)
-- **Neutral**: Warm Grays and Off-Whites
-- **Success**: Bright Green
-- **Warning**: Amber
-- **Error**: Coral Red
+- **Primary**: Deep Purple (#7C3AED)
+- **Secondary**: Vibrant Pink (#EC4899)
+- **Accent**: Purple-Blue Gradient (#8B5CF6 to #3B82F6)
+- **Neutral**: Clean Whites and Soft Grays
+- **Success**: Emerald Green (#10B981)
+- **Warning**: Amber (#F59E0B)
+- **Error**: Rose Red (#EF4444)
 
 ## System Architecture
 
@@ -164,23 +186,12 @@ Property Listing → Tenant Screening → Lease Management → Maintenance Coord
 - **Queue System**: Laravel Queues for background processing
 
 ### Frontend Architecture
-- **Framework**: Next.js 14+ with React 18+
-- **Styling**: Tailwind CSS with custom Nigerian-inspired design system
-- **State Management**: Zustand or Redux Toolkit for complex state
-- **API Integration**: Axios with interceptors for API communication
-- **PWA Features**: Service workers for offline functionality
-
-### Mobile Strategy
-- **Progressive Web App (PWA)**: Primary mobile strategy for cross-platform compatibility
-- **Native Features**: Camera access, push notifications, location services
-- **Offline Support**: Critical features available without internet connection
-- **App Store Presence**: PWA installable from browser and app stores
-
-### Third-Party Integrations
-- **Payment Gateways**: Paystack, Flutterwave for Nigerian payment processing
-- **Maps**: Google Maps API for location services
-- **SMS/Email**: Termii or similar for Nigerian SMS delivery
-- **Cloud Services**: AWS or Google Cloud for scalable infrastructure
+- **Framework**: Next.js 14+ with React 18+ and TypeScript
+- **Styling**: Tailwind CSS with custom purple-themed design system
+- **State Management**: React hooks with localStorage persistence for user preferences
+- **Responsive Design**: Mobile-first approach with desktop enhancements
+- **Animations**: CSS transitions and transforms for smooth microinteractions
+- **Accessibility**: Comprehensive ARIA labels and keyboard navigation support
 
 ## Extra Value-Adds
 
@@ -201,6 +212,13 @@ Property Listing → Tenant Screening → Lease Management → Maintenance Coord
 - **Referral Program**: Incentivized user referrals and community growth
 - **Success Stories**: User testimonials and success story sharing
 - **Local Partnerships**: Integration with local businesses and services
+
+### Enhanced User Experience
+- **Microinteractions**: Smooth hover effects, loading animations, and visual feedback
+- **Media Galleries**: Professional property showcases with swipe support and thumbnails
+- **Sticky Navigation**: Context-aware navigation that adapts to user scroll behavior
+- **Toast Notifications**: Non-intrusive feedback for user actions
+- **Skeleton Loading**: Graceful loading states for improved perceived performance
 
 ### Nigerian Market Adaptations
 - **Multi-Language Support**: English, Hausa, Yoruba, Igbo language options

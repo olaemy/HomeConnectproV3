@@ -133,7 +133,7 @@ export function MatchTab() {
   }
 
   return (
-    <div className="h-full flex flex-col p-4 max-w-md mx-auto">
+    <div className="h-full flex flex-col p-4">
       <motion.div
         key={currentProfile.id}
         initial={{ scale: 0.8, opacity: 0 }}

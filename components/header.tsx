@@ -16,11 +16,11 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 max-w-screen-2xl items-center px-4">
+      <div className="container flex h-14 max-w-screen-2xl items-center">
         {isDesktop ? (
           <div className="flex-1" />
         ) : (
-          <div className="mr-4 flex items-center">
+          <div className="mr-4 flex items-center pl-4">
             <a href="/" className="flex items-center space-x-2">
               <CityLogo className="text-purple-600" size={24} />
               <span className="font-bold">HouseApp</span>
@@ -28,7 +28,7 @@ export function Header() {
           </div>
         )}
 
-        <div className="flex items-center space-x-2 ml-auto">
+        <div className="flex items-center ml-auto pr-4">
           {isLoading ? (
             <div className="w-24 h-6 bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse" />
           ) : user ? (

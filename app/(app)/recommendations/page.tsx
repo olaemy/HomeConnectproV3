@@ -5,6 +5,7 @@ export default function RecommendationsPage() {
   return (
     <div className="h-screen">
       <RecsTab />
+      {/* Additional content can be added here if needed */}
     </div>
   )
 }

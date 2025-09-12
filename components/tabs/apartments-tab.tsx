@@ -3,26 +3,11 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import {
-  Heart,
-  MapPin,
-  BedDouble,
-  Bath,
-  Square,
-  Calendar,
-  Building,
-  Filter,
-  Search,
-  SlidersHorizontal,
-  MessageCircle,
-  Phone,
-} from "lucide-react"
+import { Heart, MapPin, BedDouble, Bath, Square, Calendar, Building, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
 import { ReportUserDialog } from "@/components/safety/report-user-dialog"
-import { SafeModeToggle } from "@/components/safety/safe-mode-toggle"
 import { SafetySystem } from "@/lib/safety-system"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useSafeMode } from "@/contexts/safe-mode"
@@ -213,12 +198,32 @@ const mockApartments: Apartment[] = [
   },
 ]
 
-export function ApartmentsTab() {
+interface ApartmentsTabProps {
+  searchQuery?: string
+  viewMode?: "grid" | "list"
+  filters?: {
+    priceRange: string
+    bedrooms: string
+    amenities: string[]
+    location: string
+    availableDate: string
+  }
+}
+
+export function ApartmentsTab({
+  searchQuery = "",
+  viewMode = "grid",
+  filters = {
+    priceRange: "",
+    bedrooms: "",
+    amenities: [],
+    location: "",
+    availableDate: "",
+  },
+}: ApartmentsTabProps = {}) {
   const router = useRouter()
   const [apartments, setApartments] = useState<Apartment[]>([])
-  const [searchQuery, setSearchQuery] = useState("")
   const { safeMode } = useSafeMode()
-  const [showFilters, setShowFilters] = useState(false)
   const isDesktop = useMediaQuery("(min-width: 1024px)")
 
   const getManagerInfo = (managerId: string) => {
@@ -248,7 +253,7 @@ export function ApartmentsTab() {
     })
 
     setApartments(filtered)
-  }, [searchQuery, safeMode])
+  }, [searchQuery, safeMode, filters])
 
   const handleLike = (apartmentId: string) => {
     setApartments((prev) => prev.map((apt) => (apt.id === apartmentId ? { ...apt, liked: !apt.liked } : apt)))
@@ -270,256 +275,267 @@ export function ApartmentsTab() {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="sticky top-0 z-10 p-4 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-200/20">
-        <div className="space-y-4">
-          <div className="flex items-center space-x-3">
-            <div className="relative flex-1">
-              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <Input
-                placeholder="Search apartments..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-gray-50 dark:bg-gray-800 border-0"
-              />
-            </div>
-            <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)} className="bg-transparent">
-              <SlidersHorizontal size={16} />
-            </Button>
-          </div>
-
-          <SafeModeToggle enabled={safeMode} />
-
-          {showFilters && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="space-y-3 pt-2 border-t border-gray-200/20"
-            >
-              <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" className="bg-transparent">
-                  <Filter size={14} className="mr-1" />
-                  Price Range
-                </Button>
-                <Button variant="outline" size="sm" className="bg-transparent">
-                  Bedrooms
-                </Button>
-                <Button variant="outline" size="sm" className="bg-transparent">
-                  Amenities
-                </Button>
-                <Button variant="outline" size="sm" className="bg-transparent">
-                  Available Date
-                </Button>
+      <div className="flex-1 overflow-y-auto scroll-ios">
+        <div className="p-4 pb-safe">
+          {apartments.length === 0 ? (
+            <div className="flex items-center justify-center min-h-[60vh]">
+              <div className="text-center">
+                <Building size={48} className="mx-auto mb-4 text-gray-400" />
+                <h3 className="text-xl font-semibold mb-2">No apartments found</h3>
+                <p className="text-gray-600 dark:text-gray-400 mb-4">
+                  {searchQuery ? "Try adjusting your search terms" : "Check back later for new listings!"}
+                </p>
+                {safeMode && (
+                  <Button onClick={() => router.push("/settings")} variant="outline" className="min-h-[44px]">
+                    Turn off Safe Mode
+                  </Button>
+                )}
               </div>
-            </motion.div>
-          )}
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-4">
-        {apartments.length === 0 ? (
-          <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-              <Building size={48} className="mx-auto mb-4 text-gray-400" />
-              <h3 className="text-xl font-semibold mb-2">No apartments found</h3>
-              <p className="text-gray-600 dark:text-gray-400 mb-4">
-                {searchQuery ? "Try adjusting your search terms" : "Check back later for new listings!"}
-              </p>
-              {safeMode && (
-                <Button onClick={() => router.push("/settings")} variant="outline">
-                  Turn off Safe Mode
-                </Button>
-              )}
             </div>
-          </div>
-        ) : (
-          <div className={`grid gap-6 ${isDesktop ? "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3" : "grid-cols-1"}`}>
-            <AnimatePresence>
-              {apartments.map((apartment) => {
-                const manager = getManagerInfo(apartment.manager_id)
+          ) : (
+            <div
+              className={`grid gap-6 ${
+                viewMode === "list" ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+              }`}
+            >
+              <AnimatePresence>
+                {apartments.map((apartment) => {
+                  const manager = getManagerInfo(apartment.manager_id)
 
-                return (
-                  <motion.div
-                    key={apartment.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    layout
-                  >
-                    <Card className="overflow-hidden bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer group">
-                      <div className="relative" onClick={() => handleApartmentClick(apartment.id)}>
-                        <img
-                          src={apartment.images[0] || "/placeholder.svg"}
-                          alt={apartment.title}
-                          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-
-                        {/* Featured Badge */}
-                        {apartment.featured && (
-                          <div className="absolute top-3 left-3">
-                            <Badge className="bg-yellow-500 text-white font-semibold px-2 py-1">⭐ Featured</Badge>
-                          </div>
-                        )}
-
-                        {/* Report Button */}
-                        <div className="absolute top-3 right-3" onClick={(e) => e.stopPropagation()}>
-                          <ReportUserDialog
-                            userId={manager.id}
-                            userName={manager.name}
-                            variant="icon-only"
-                            icon="dots"
-                          />
-                        </div>
-
-                        {/* Posted By Badge - Always show as Property Manager */}
-                        <div className="absolute bottom-3 left-3">
-                          {manager.verified && (
-                            <Badge className="bg-blue-500 text-white font-semibold px-2 py-1">
-                              <Building size={12} className="mr-1" />✓ Verified Property Manager
-                            </Badge>
-                          )}
-                          {!manager.verified && (
-                            <Badge className="bg-gray-500 text-white font-semibold px-2 py-1">
-                              <Building size={12} className="mr-1" />
-                              Property Manager
-                            </Badge>
-                          )}
-                        </div>
-
-                        {/* Like Button */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleLike(apartment.id)
-                          }}
-                          className="absolute bottom-3 right-3 p-2 bg-black/20 hover:bg-black/30 rounded-full transition-colors"
+                  return (
+                    <motion.div
+                      key={apartment.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      layout
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Card
+                        className={`overflow-hidden bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-200 cursor-pointer group ${
+                          viewMode === "list" ? "flex flex-col sm:flex-row h-auto sm:h-64" : "h-[520px] flex flex-col"
+                        }`}
+                      >
+                        <div
+                          className={`relative ${
+                            viewMode === "list" ? "w-full sm:w-80 h-48 sm:h-full flex-shrink-0" : "h-48 flex-shrink-0"
+                          }`}
+                          onClick={() => handleApartmentClick(apartment.id)}
                         >
-                          <Heart
-                            size={18}
-                            className={`${apartment.liked ? "fill-current text-red-500" : "text-white"}`}
+                          <img
+                            src={apartment.images[0] || "/placeholder.svg"}
+                            alt={apartment.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                           />
-                        </button>
 
-                        {/* Price Badge */}
-                        <div className="absolute top-3 right-12">
-                          <Badge className="bg-green-500 text-white font-bold text-lg px-3 py-1">
-                            ${apartment.price.toLocaleString()}/mo
-                          </Badge>
-                        </div>
-                      </div>
-
-                      <div className="p-4" onClick={() => handleApartmentClick(apartment.id)}>
-                        <div className="flex items-start justify-between mb-2">
-                          <h3 className="font-semibold text-lg line-clamp-1">{apartment.title}</h3>
-                        </div>
-
-                        <div className="flex items-center text-gray-600 dark:text-gray-400 mb-3">
-                          <MapPin size={14} className="mr-1 flex-shrink-0" />
-                          <span className="text-sm line-clamp-1">{apartment.location}</span>
-                        </div>
-
-                        <div className="flex items-center justify-between text-sm mb-3">
-                          <div className="flex items-center space-x-4">
-                            <div className="flex items-center">
-                              <BedDouble size={14} className="mr-1 text-blue-500" />
-                              <span>{apartment.bedrooms || "Studio"}</span>
+                          {apartment.featured && (
+                            <div className="absolute top-2 left-2">
+                              <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white font-semibold px-2 py-1 shadow-md text-xs">
+                                ⭐ Featured
+                              </Badge>
                             </div>
-                            <div className="flex items-center">
-                              <Bath size={14} className="mr-1 text-green-500" />
-                              <span>{apartment.bathrooms}</span>
-                            </div>
-                            <div className="flex items-center">
-                              <Square size={14} className="mr-1 text-purple-500" />
-                              <span>{apartment.sqft} sqft</span>
-                            </div>
-                          </div>
-                        </div>
+                          )}
 
-                        <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 mb-3">
-                          {apartment.description}
-                        </p>
-
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center text-sm text-gray-500">
-                            <Calendar size={14} className="mr-1" />
-                            <span>Available {apartment.available}</span>
-                          </div>
-
-                          {/* Manager Info - Always show manager, never owner */}
-                          <div className="flex items-center space-x-2">
-                            <img
-                              src={manager.avatar || "/placeholder.svg"}
-                              alt="Property Manager"
-                              className="w-6 h-6 rounded-full"
+                          <div className="absolute top-2 right-2" onClick={(e) => e.stopPropagation()}>
+                            <ReportUserDialog
+                              userId={manager.id}
+                              userName={manager.name}
+                              variant="icon-only"
+                              icon="dots"
                             />
-                            <span className="text-xs text-gray-500">{manager.name}</span>
-                          </div>
-                        </div>
-
-                        {/* Contact Buttons */}
-                        <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-200/20">
-                          {/* Manager Info - Always show manager, never owner */}
-                          <div className="flex items-center space-x-2">
-                            <img
-                              src={manager.avatar || "/placeholder.svg"}
-                              alt="Property Manager"
-                              className="w-8 h-8 rounded-full"
-                            />
-                            <div>
-                              <div className="text-sm font-medium">{manager.name}</div>
-                              <div className="text-xs text-gray-500">Property Manager</div>
-                            </div>
                           </div>
 
-                          {/* Contact Buttons */}
-                          <div className="flex items-center space-x-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
+                          <div className="absolute bottom-2 left-2">
+                            {manager.verified && manager.isAgent && (
+                              <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold px-2 py-1 shadow-md text-xs">
+                                <Building size={10} className="mr-1" />✓ Agent
+                              </Badge>
+                            )}
+                            {manager.verified && !manager.isAgent && (
+                              <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold px-2 py-1 shadow-md text-xs">
+                                <Building size={10} className="mr-1" />✓ Manager
+                              </Badge>
+                            )}
+                            {!manager.verified && (
+                              <Badge className="bg-gradient-to-r from-gray-500 to-gray-600 text-white font-semibold px-2 py-1 shadow-md text-xs">
+                                <Building size={10} className="mr-1" />
+                                Manager
+                              </Badge>
+                            )}
+                          </div>
+
+                          <div className="absolute bottom-2 right-2 flex items-center space-x-1">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                // Handle save functionality
+                              }}
+                              className="min-w-[44px] min-h-[44px] p-2 bg-black/20 hover:bg-black/30 rounded-full transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center"
+                              title="Save"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="text-white">
+                                <path
+                                  d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                handleLike(apartment.id)
+                              }}
+                              className="min-w-[44px] min-h-[44px] p-2 bg-black/20 hover:bg-black/30 rounded-full transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center"
+                              title="Like"
+                            >
+                              <Heart
+                                size={16}
+                                className={`${apartment.liked ? "fill-current text-red-500" : "text-white"} transition-colors duration-200`}
+                              />
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                // Handle share functionality
+                              }}
+                              className="min-w-[44px] min-h-[44px] p-2 bg-black/20 hover:bg-black/30 rounded-full transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center"
+                              title="Share"
+                            >
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="text-white">
+                                <path
+                                  d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                                <polyline
+                                  points="16,6 12,2 8,6"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                                <line
+                                  x1="12"
+                                  y1="2"
+                                  x2="12"
+                                  y2="15"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            </button>
+                            <button
                               onClick={(e) => {
                                 e.stopPropagation()
                                 handleContactManager(apartment.manager_id, "chat")
                               }}
-                              className="text-xs px-3 py-1"
+                              className="min-w-[44px] min-h-[44px] p-2 bg-black/20 hover:bg-black/30 rounded-full transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center"
+                              title="Chat"
                             >
-                              <MessageCircle size={14} className="mr-1" />
-                              Chat
-                            </Button>
-                            <Button
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                handleContactManager(apartment.manager_id, "call")
-                              }}
-                              className="text-xs px-3 py-1"
-                            >
-                              <Phone size={14} className="mr-1" />
-                              Call
-                            </Button>
+                              <MessageCircle size={16} className="text-white" />
+                            </button>
+                          </div>
+
+                          <div className="absolute top-2 right-12">
+                            <Badge className="bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold px-2 py-1 shadow-md text-sm">
+                              ${apartment.price.toLocaleString()}/mo
+                            </Badge>
                           </div>
                         </div>
 
-                        {/* Amenities Preview */}
-                        <div className="flex flex-wrap gap-1 mt-3">
-                          {apartment.amenities.slice(0, 3).map((amenity, index) => (
-                            <Badge key={index} variant="secondary" className="text-xs px-2 py-0.5">
-                              {amenity}
-                            </Badge>
-                          ))}
-                          {apartment.amenities.length > 3 && (
-                            <Badge variant="secondary" className="text-xs px-2 py-0.5">
-                              +{apartment.amenities.length - 3} more
-                            </Badge>
-                          )}
+                        <div
+                          className={`p-3 sm:p-4 flex-1 flex flex-col ${viewMode === "list" ? "justify-between" : ""}`}
+                          onClick={() => handleApartmentClick(apartment.id)}
+                        >
+                          <div className="flex items-start justify-between mb-2">
+                            <h3 className="font-semibold text-base sm:text-lg line-clamp-1 text-gray-900 dark:text-white pr-2">
+                              {apartment.title}
+                            </h3>
+                          </div>
+
+                          <div className="flex items-center text-gray-600 dark:text-gray-400 mb-2">
+                            <MapPin size={12} className="mr-1 flex-shrink-0" />
+                            <span className="text-xs sm:text-sm line-clamp-1">{apartment.location}</span>
+                          </div>
+
+                          <div className="flex items-center justify-between text-xs sm:text-sm mb-2 py-1.5 px-2 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                            <div className="flex items-center space-x-2 sm:space-x-4">
+                              <div className="flex items-center">
+                                <BedDouble size={12} className="mr-1 text-blue-500" />
+                                <span className="font-medium">{apartment.bedrooms || "Studio"}</span>
+                              </div>
+                              <div className="flex items-center">
+                                <Bath size={12} className="mr-1 text-green-500" />
+                                <span className="font-medium">{apartment.bathrooms}</span>
+                              </div>
+                              <div className="flex items-center">
+                                <Square size={12} className="mr-1 text-purple-500" />
+                                <span className="font-medium">{apartment.sqft} sqft</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 line-clamp-3 mb-2 flex-1">
+                            {apartment.description}
+                          </p>
+
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center text-xs text-gray-500">
+                              <Calendar size={12} className="mr-1" />
+                              <span className="line-clamp-1">Available {apartment.available}</span>
+                            </div>
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-between gap-3">
+                            {/* Left block - manager chip */}
+                            <div className="min-w-0 flex items-center gap-2">
+                              <img
+                                src={manager.avatar || "/placeholder.svg"}
+                                alt="Property Manager"
+                                className="w-8 h-8 rounded-full flex-shrink-0 border border-gray-200 dark:border-gray-700"
+                              />
+                              <div className="min-w-0">
+                                <div className="truncate text-sm font-medium">{manager.name}</div>
+                                <div className="text-xs text-gray-500">Property Manager</div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1 mt-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+                            {apartment.amenities.slice(0, 3).map((amenity, index) => (
+                              <Badge
+                                key={index}
+                                variant="secondary"
+                                className="text-xs px-1.5 py-0.5 bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300"
+                              >
+                                {amenity}
+                              </Badge>
+                            ))}
+                            {apartment.amenities.length > 3 && (
+                              <Badge
+                                variant="secondary"
+                                className="text-xs px-1.5 py-0.5 bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                              >
+                                +{apartment.amenities.length - 3}
+                              </Badge>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </Card>
-                  </motion.div>
-                )
-              })}
-            </AnimatePresence>
-          </div>
-        )}
+                      </Card>
+                    </motion.div>
+                  )
+                })}
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

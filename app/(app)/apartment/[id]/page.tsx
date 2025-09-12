@@ -5,7 +5,6 @@ import type React from "react"
 import { useState, useEffect, useRef } from "react"
 import { useRouter, useParams } from "next/navigation"
 import {
-  ArrowLeft,
   Heart,
   MessageCircle,
   Share2,
@@ -28,6 +27,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { BackButton } from "@/components/ui/back-button"
 import { Card } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -500,11 +500,10 @@ export default function ApartmentDetailPage() {
   const [reviews, setReviews] = useState<Review[]>(mockReviews[apartmentId] || [])
 
   const apartment = mockApartments[apartmentId]
-  const currentMedia =
-    apartment?.media?.[currentMediaIndex] || {
-      type: "photo",
-      url: apartment?.images?.[currentMediaIndex] || "/placeholder.svg",
-    }
+  const currentMedia = apartment?.media?.[currentMediaIndex] || {
+    type: "photo",
+    url: apartment?.images?.[currentMediaIndex] || "/placeholder.svg",
+  }
   const totalMediaCount = apartment?.media?.length || apartment?.images?.length || 0
 
   useEffect(() => {
@@ -676,9 +675,7 @@ export default function ApartmentDetailPage() {
   }
 
   const averageRating =
-    reviews.length > 0
-      ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
-      : manager?.rating || 0
+    reviews.length > 0 ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : manager?.rating || 0
 
   if (isLoading) {
     return (
@@ -708,16 +705,11 @@ export default function ApartmentDetailPage() {
       {/* Header */}
       <div className="sticky top-0 z-10 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-b border-gray-200/20 dark:border-gray-800/20 p-4 transition-all duration-300">
         <div className="flex items-center justify-between max-w-6xl mx-auto">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.back()}
+          <BackButton
+            fallbackPath="/discover"
             className="hover:scale-105 transition-transform duration-200 min-h-[44px] min-w-[44px]"
-            aria-label="Go back to previous page"
-          >
-            <ArrowLeft size={20} className="mr-2" />
-            Back
-          </Button>
+            size="sm"
+          />
           <div className="flex items-center space-x-2">
             <Button
               variant="ghost"
@@ -900,37 +892,38 @@ export default function ApartmentDetailPage() {
           {isDesktop && totalMediaCount > 1 && (
             <div className="p-4 bg-gray-50 dark:bg-gray-800">
               <div className="flex space-x-3 overflow-x-auto pb-2">
-                {(apartment!.media.length ? apartment!.media : apartment!.images.map((url, i) => ({ id: `${i}`, type: "photo" as const, url }))).map(
-                  (media: any, index: number) => (
-                    <button
-                      key={media.id ?? index}
-                      onClick={() => setCurrentMediaIndex(index)}
-                      className={`relative flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden transition-all duration-200 hover:scale-105 ${
-                        index === currentMediaIndex
-                          ? "ring-2 ring-blue-500 shadow-lg"
-                          : "hover:ring-2 hover:ring-gray-300"
-                      }`}
-                      aria-label={`View ${media.title || `media ${index + 1}`}`}
-                    >
-                      <img
-                        src={media.thumbnail || media.url}
-                        alt={media.title || `Thumbnail ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                      {media.type === "video" && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <Play size={16} className="text-white" />
-                        </div>
-                      )}
-                      {media.type === "360" && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                          <RotateCcw size={16} className="text-white" />
-                        </div>
-                      )}
-                      {index === currentMediaIndex && <div className="absolute inset-0 bg-blue-500/20" />}
-                    </button>
-                  )
-                )}
+                {(apartment!.media.length
+                  ? apartment!.media
+                  : apartment!.images.map((url, i) => ({ id: `${i}`, type: "photo" as const, url }))
+                ).map((media: any, index: number) => (
+                  <button
+                    key={media.id ?? index}
+                    onClick={() => setCurrentMediaIndex(index)}
+                    className={`relative flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden transition-all duration-200 hover:scale-105 ${
+                      index === currentMediaIndex
+                        ? "ring-2 ring-blue-500 shadow-lg"
+                        : "hover:ring-2 hover:ring-gray-300"
+                    }`}
+                    aria-label={`View ${media.title || `media ${index + 1}`}`}
+                  >
+                    <img
+                      src={media.thumbnail || media.url}
+                      alt={media.title || `Thumbnail ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    {media.type === "video" && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                        <Play size={16} className="text-white" />
+                      </div>
+                    )}
+                    {media.type === "360" && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                        <RotateCcw size={16} className="text-white" />
+                      </div>
+                    )}
+                    {index === currentMediaIndex && <div className="absolute inset-0 bg-blue-500/20" />}
+                  </button>
+                ))}
               </div>
             </div>
           )}
@@ -1184,7 +1177,10 @@ export default function ApartmentDetailPage() {
                   </div>
                 ) : (
                   reviews.map((review) => (
-                    <Card key={review.id} className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                    <Card
+                      key={review.id}
+                      className="p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
+                    >
                       <div className="flex items-start space-x-3">
                         <img
                           src={review.userAvatar || "/placeholder.svg"}

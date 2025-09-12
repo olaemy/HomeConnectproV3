@@ -1,954 +1,706 @@
 "use client"
-
-import type React from "react"
 import { useState } from "react"
+import { WithRoleHint } from "@/components/with-role-hint"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Checkbox } from "@/components/ui/checkbox"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { TooltipProvider } from "@/components/ui/tooltip"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { toast } from "@/hooks/use-toast"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useRouter } from "next/navigation"
+import { InviteManagerDialog } from "@/components/invite-manager-dialog"
+import { InviteTenantDialog } from "@/components/invite-tenant-dialog"
+import { useRole } from "@/hooks/use-role"
 import {
-  Plus,
   Building2,
   Users,
   DollarSign,
-  TrendingUp,
   Eye,
   MessageSquare,
+  Settings,
+  Plus,
+  Search,
+  Bell,
+  Megaphone,
+  Wrench,
+  UserPlus,
+  BarChart3,
+  MessageCircle,
+  Phone,
+  Mail,
   MapPin,
   Bed,
   Bath,
   Square,
-  Star,
-  MoreVertical,
-  Edit,
-  Trash2,
-  Copy,
-  Check,
-  Megaphone,
-  User,
-  CheckCircle,
-  CalendarIcon,
-  Calendar,
   ChevronRight,
-  Phone,
-  Mail,
+  CheckCircle,
+  AlertTriangle,
+  Calendar,
+  Target,
+  Percent,
 } from "lucide-react"
 
-// Dummy data for tenants
-const dummyTenants = [
-  { id: "1", name: "Sarah Johnson", avatar: "/placeholder.svg?height=40&width=40" },
-  { id: "2", name: "Mike Chen", avatar: "/placeholder.svg?height=40&width=40" },
-  { id: "3", name: "Emily Rodriguez", avatar: "/placeholder.svg?height=40&width=40" },
-]
-
-const activeTenants = [
-  {
-    id: "1",
-    name: "Sarah Johnson",
-    avatar: "/placeholder.svg?height=40&width=40",
-    unit: "Unit 4B",
-    rentAmount: 1800,
-    leaseStart: "Jan 2024",
-    leaseEnd: "Dec 2024",
-    status: "Active",
+const mockData = {
+  overview: {
+    totalProperties: 3,
+    activeProperties: 2,
+    totalTenants: 4,
+    occupancyRate: 85,
+    monthlyRevenue: 8400,
+    totalInquiries: 27,
+    pendingMaintenance: 2,
   },
-  {
-    id: "2",
-    name: "Mike Chen",
-    avatar: "/placeholder.svg?height=40&width=40",
-    unit: "Unit 2A",
-    rentAmount: 2200,
-    leaseStart: "Mar 2024",
-    leaseEnd: "Feb 2025",
-    status: "Active",
-  },
-]
-
-const pendingInvites = [
-  {
-    id: "1",
-    code: "INV-ABC123",
-    createdAt: "2 days ago",
-    expiresAt: "5 days",
-    status: "Pending",
-  },
-  {
-    id: "2",
-    code: "INV-XYZ789",
-    createdAt: "1 week ago",
-    expiresAt: "1 day",
-    status: "Pending",
-  },
-]
-
-const upcomingReminders = [
-  {
-    id: "1",
-    type: "rent",
-    description: "Rent collection for Unit 4B",
-    dueDate: "March 1, 2024",
-    priority: "high",
-    scope: "Sarah Johnson",
-    status: "pending",
-  },
-  {
-    id: "2",
-    type: "maintenance",
-    description: "HVAC inspection for Building A",
-    dueDate: "March 15, 2024",
-    priority: "medium",
-    scope: "All tenants",
-    status: "pending",
-  },
-]
-
-interface BroadcastDialogBodyProps {
-  broadcastForm: {
-    title: string
-    message: string
-    showIdentity: boolean
-  }
-  setBroadcastForm: (form: {
-    title: string
-    message: string
-    showIdentity: boolean
-  }) => void
-  broadcastErrors: { title?: string; message?: string }
-  onSubmit: (e: React.FormEvent) => void
-  onCancel: () => void
-}
-
-function BroadcastDialogBody({
-  broadcastForm,
-  setBroadcastForm,
-  broadcastErrors,
-  onSubmit,
-  onCancel,
-}: BroadcastDialogBodyProps) {
-  return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <div className="space-y-2">
-        <Label htmlFor="broadcast-title">Title *</Label>
-        <Input
-          id="broadcast-title"
-          value={broadcastForm.title}
-          onChange={(e) => setBroadcastForm({ ...broadcastForm, title: e.target.value })}
-          placeholder="Enter broadcast title"
-          className={broadcastErrors.title ? "border-red-500" : ""}
-        />
-        {broadcastErrors.title && <p className="text-sm text-red-500">{broadcastErrors.title}</p>}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="broadcast-message">Message *</Label>
-        <Textarea
-          id="broadcast-message"
-          value={broadcastForm.message}
-          onChange={(e) => setBroadcastForm({ ...broadcastForm, message: e.target.value })}
-          placeholder="Enter your message"
-          rows={4}
-          className={broadcastErrors.message ? "border-red-500" : ""}
-        />
-        {broadcastErrors.message && <p className="text-sm text-red-500">{broadcastErrors.message}</p>}
-      </div>
-
-      <div className="flex items-center space-x-2">
-        <Checkbox
-          id="show-identity"
-          checked={broadcastForm.showIdentity}
-          onCheckedChange={(checked) => setBroadcastForm({ ...broadcastForm, showIdentity: checked as boolean })}
-        />
-        <Label htmlFor="show-identity" className="text-sm">
-          Show my identity publicly
-        </Label>
-      </div>
-
-      <div className="flex justify-end gap-2 pt-4">
-        <Button type="button" variant="outline" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit">Send</Button>
-      </div>
-    </form>
-  )
-}
-
-interface InviteDialogBodyProps {
-  inviteLink: string
-  linkCopied: boolean
-  onCopyLink: () => void
-  onClose: () => void
-}
-
-function InviteDialogBody({ inviteLink, linkCopied, onCopyLink, onClose }: InviteDialogBodyProps) {
-  return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        <Label>Invite Link</Label>
-        <div className="flex items-center gap-2">
-          <Input value={inviteLink} readOnly className="flex-1 bg-gray-50 dark:bg-gray-800" />
-          <Button size="sm" onClick={onCopyLink} className="shrink-0">
-            {linkCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-          </Button>
-        </div>
-      </div>
-      <div className="flex justify-end">
-        <Button onClick={onClose}>Done</Button>
-      </div>
-    </div>
-  )
-}
-
-export default function MyPropertiesPage() {
-  const [activeTab, setActiveTab] = useState("properties")
-  const [showBroadcastModal, setShowBroadcastModal] = useState(false)
-  const [showInviteModal, setShowInviteModal] = useState(false)
-  const [broadcastForm, setBroadcastForm] = useState({
-    title: "",
-    message: "",
-    showIdentity: false,
-  })
-  const [broadcastErrors, setBroadcastErrors] = useState<{ title?: string; message?: string }>({})
-  const [inviteLink] = useState("https://roommate-app.com/invite/abc123xyz")
-  const [linkCopied, setLinkCopied] = useState(false)
-  const [reminderForm, setReminderForm] = useState({
-    type: "",
-    description: "",
-    scheduleType: "single",
-    singleDate: "",
-    monthlyDay: "1",
-    scope: "all",
-    specificTenants: [] as string[],
-  })
-  const [reminderErrors, setReminderErrors] = useState<{
-    type?: string
-    description?: string
-    singleDate?: string
-    specificTenants?: string
-  }>({})
-  const [reminders, setReminders] = useState(upcomingReminders)
-  const router = useRouter()
-
-  const handleBroadcastSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const errors: { title?: string; message?: string } = {}
-
-    if (!broadcastForm.title.trim()) {
-      errors.title = "Title is required"
-    }
-    if (!broadcastForm.message.trim()) {
-      errors.message = "Message is required"
-    }
-
-    setBroadcastErrors(errors)
-
-    if (Object.keys(errors).length === 0) {
-      toast({
-        title: "Broadcast sent successfully!",
-        description: "Your message has been sent to all tenants.",
-      })
-      setShowBroadcastModal(false)
-      setBroadcastForm({ title: "", message: "", showIdentity: false })
-      setBroadcastErrors({})
-    }
-  }
-
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(inviteLink)
-    setLinkCopied(true)
-    toast({
-      title: "Link copied!",
-      description: "Invite link has been copied to clipboard.",
-    })
-    setTimeout(() => setLinkCopied(false), 2000)
-  }
-
-  const handleReminderSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const errors: {
-      type?: string
-      description?: string
-      singleDate?: string
-      specificTenants?: string
-    } = {}
-
-    if (!reminderForm.type) {
-      errors.type = "Type is required"
-    }
-    if (!reminderForm.description.trim()) {
-      errors.description = "Description is required"
-    }
-    if (reminderForm.scheduleType === "single" && !reminderForm.singleDate) {
-      errors.singleDate = "Date is required"
-    }
-    if (reminderForm.scope === "specific" && reminderForm.specificTenants.length === 0) {
-      errors.specificTenants = "At least one tenant must be selected"
-    }
-
-    setReminderErrors(errors)
-
-    if (Object.keys(errors).length === 0) {
-      const newReminder = {
-        id: Date.now().toString(),
-        type: reminderForm.type.toLowerCase(),
-        description: reminderForm.description,
-        dueDate:
-          reminderForm.scheduleType === "single"
-            ? reminderForm.singleDate
-            : `Monthly on day ${reminderForm.monthlyDay}`,
-        priority: "medium" as const,
-        scope: reminderForm.scope === "all" ? "All tenants" : reminderForm.specificTenants.join(", "),
-        status: "pending" as const,
-      }
-
-      setReminders([newReminder, ...reminders])
-      toast({
-        title: "Reminder created!",
-        description: "Your reminder has been added successfully.",
-      })
-
-      // Reset form
-      setReminderForm({
-        type: "",
-        description: "",
-        scheduleType: "single",
-        singleDate: "",
-        monthlyDay: "1",
-        scope: "all",
-        specificTenants: [],
-      })
-      setReminderErrors({})
-    }
-  }
-
-  const handleTenantToggle = (tenantId: string) => {
-    setReminderForm((prev) => ({
-      ...prev,
-      specificTenants: prev.specificTenants.includes(tenantId)
-        ? prev.specificTenants.filter((id) => id !== tenantId)
-        : [...prev.specificTenants, tenantId],
-    }))
-  }
-
-  const mockProperties = [
+  properties: [
     {
       id: "1",
       title: "Cozy Studio in Mission District",
-      type: "apartment",
       location: "Mission District, SF",
-      price: "$2,400/mo",
+      price: 2400,
       bedrooms: 1,
       bathrooms: 1,
       sqft: 650,
-      rating: 4.8,
+      status: "active",
+      occupancy: "occupied",
+      tenant: "Sarah Johnson",
       views: 124,
       inquiries: 8,
-      status: "active",
-      postedDate: "2024-01-10",
       image: "/placeholder.svg?height=200&width=300",
     },
     {
       id: "2",
-      title: "Looking for Roommate - 2BR Apartment",
-      type: "roommate",
+      title: "Spacious 2BR Apartment",
       location: "SOMA, SF",
-      price: "$1,800/mo",
+      price: 3200,
       bedrooms: 2,
       bathrooms: 2,
       sqft: 900,
-      rating: 4.9,
+      status: "active",
+      occupancy: "vacant",
+      tenant: null,
       views: 89,
       inquiries: 15,
-      status: "active",
-      postedDate: "2024-01-15",
       image: "/placeholder.svg?height=200&width=300",
+    },
+  ],
+  tenants: {
+    active: [
+      {
+        id: "1",
+        name: "Sarah Johnson",
+        avatar: "/placeholder.svg?height=40&width=40",
+        property: "Mission District Studio",
+        unit: "Unit 4B",
+        rentAmount: 2400,
+        leaseStart: "Jan 2024",
+        leaseEnd: "Dec 2024",
+        status: "Active",
+        phone: "+1 (555) 123-4567",
+        email: "sarah.j@email.com",
+      },
+    ],
+    pending: [
+      {
+        id: "1",
+        inviteCode: "INV-ABC123",
+        property: "SOMA Apartment",
+        sentDate: "2 days ago",
+        expiresIn: "5 days",
+        status: "Pending",
+      },
+    ],
+    ended: [
+      {
+        id: "1",
+        name: "Mike Chen",
+        property: "Castro Apartment",
+        endDate: "Dec 2023",
+        reason: "Lease Expired",
+      },
+    ],
+  },
+  maintenance: [
+    {
+      id: "1",
+      title: "Leaky Faucet in Kitchen",
+      property: "Mission District Studio",
+      tenant: "Sarah Johnson",
+      priority: "medium",
+      status: "open",
+      createdAt: "2 days ago",
+      description: "Kitchen faucet has been dripping constantly",
+      photos: ["/placeholder.svg?height=100&width=100"],
     },
     {
-      id: "3",
-      title: "Spacious 1BR Near Castro",
-      type: "apartment",
-      location: "Castro, SF",
-      price: "$2,800/mo",
-      bedrooms: 1,
-      bathrooms: 1,
-      sqft: 750,
-      rating: 4.6,
-      views: 67,
-      inquiries: 4,
-      status: "draft",
-      postedDate: "2024-01-20",
-      image: "/placeholder.svg?height=200&width=300",
+      id: "2",
+      title: "HVAC Not Working",
+      property: "SOMA Apartment",
+      tenant: "System",
+      priority: "high",
+      status: "in-progress",
+      createdAt: "1 week ago",
+      assignedTo: "ABC Maintenance Co.",
     },
-  ]
+  ],
+  leads: [
+    {
+      id: "1",
+      name: "Alex Rodriguez",
+      email: "alex.r@email.com",
+      phone: "+1 (555) 987-6543",
+      property: "SOMA Apartment",
+      source: "Marketplace",
+      status: "new",
+      createdAt: "1 hour ago",
+      message: "Interested in viewing the apartment this weekend",
+    },
+  ],
+}
 
-  const [properties] = useState(mockProperties)
-  const activeProperties = properties.filter((p) => p.status === "active")
-  const totalViews = properties.reduce((sum, p) => sum + p.views, 0)
-  const totalInquiries = properties.reduce((sum, p) => sum + p.inquiries, 0)
+export default function MyPropertiesModule() {
+  const [activeTab, setActiveTab] = useState("overview")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [filterStatus, setFilterStatus] = useState("all")
+  const router = useRouter()
+  const { role } = useRole()
 
-  const handlePropertyClick = (propertyId: string) => {
-    router.push(`/my-properties/${propertyId}`)
+  const renderOverview = () => (
+    <div className="space-y-6 sm:space-y-8">
+      {role === "owner" && (
+        <Card className="border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-amber-900/20">
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="p-3 bg-orange-100 dark:bg-orange-900/40 rounded-full flex-shrink-0">
+                <AlertTriangle className="w-5 h-5 sm:w-6 sm:h-6 text-orange-600" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-semibold text-orange-900 dark:text-orange-100 mb-1 text-sm sm:text-base">
+                  Assign a Property Manager
+                </h3>
+                <p className="text-xs sm:text-sm text-orange-700 dark:text-orange-200">
+                  Protect your privacy by assigning a manager to handle tenant communications.
+                </p>
+              </div>
+              <Button size="sm" variant="outline" className="bg-white hover:bg-orange-50 min-h-[44px] w-full sm:w-auto">
+                Learn More
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <Card className="p-3 sm:p-4 hover:shadow-md transition-shadow h-[120px]">
+          <div className="flex items-center gap-2 sm:gap-3 h-full">
+            <div className="p-2 bg-purple-100 dark:bg-purple-900/40 rounded-lg flex-shrink-0">
+              <Building2 className="w-4 h-4 text-purple-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide line-clamp-1">Properties</p>
+              <p className="text-lg sm:text-xl font-bold">{mockData.overview.totalProperties}</p>
+              <p className="text-xs text-green-600 line-clamp-1">{mockData.overview.activeProperties} active</p>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-3 sm:p-4 hover:shadow-md transition-shadow h-[120px]">
+          <div className="flex items-center gap-2 sm:gap-3 h-full">
+            <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg flex-shrink-0">
+              <Users className="w-4 h-4 text-blue-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide line-clamp-1">Tenants</p>
+              <p className="text-lg sm:text-xl font-bold">{mockData.overview.totalTenants}</p>
+              <p className="text-xs text-green-600 line-clamp-1">+1 this month</p>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-3 sm:p-4 hover:shadow-md transition-shadow h-[120px]">
+          <div className="flex items-center gap-2 sm:gap-3 h-full">
+            <div className="p-2 bg-green-100 dark:bg-green-900/40 rounded-lg flex-shrink-0">
+              <DollarSign className="w-4 h-4 text-green-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide line-clamp-1">Revenue</p>
+              <p className="text-lg sm:text-xl font-bold">${(mockData.overview.monthlyRevenue / 1000).toFixed(1)}k</p>
+              <p className="text-xs text-green-600 line-clamp-1">+8% this month</p>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-3 sm:p-4 hover:shadow-md transition-shadow h-[120px]">
+          <div className="flex items-center gap-2 sm:gap-3 h-full">
+            <div className="p-2 bg-orange-100 dark:bg-orange-900/40 rounded-lg flex-shrink-0">
+              <Percent className="w-4 h-4 text-orange-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide line-clamp-1">Occupancy</p>
+              <p className="text-lg sm:text-xl font-bold">{mockData.overview.occupancyRate}%</p>
+              <p className="text-xs text-green-600 line-clamp-1">Above avg</p>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-3 sm:p-4 hover:shadow-md transition-shadow h-[120px]">
+          <div className="flex items-center gap-2 sm:gap-3 h-full">
+            <div className="p-2 bg-indigo-100 dark:bg-indigo-900/40 rounded-lg flex-shrink-0">
+              <Eye className="w-4 h-4 text-indigo-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide line-clamp-1">Inquiries</p>
+              <p className="text-lg sm:text-xl font-bold">{mockData.overview.totalInquiries}</p>
+              <p className="text-xs text-blue-600 line-clamp-1">This month</p>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-3 sm:p-4 hover:shadow-md transition-shadow h-[120px]">
+          <div className="flex items-center gap-2 sm:gap-3 h-full">
+            <div className="p-2 bg-red-100 dark:bg-red-900/40 rounded-lg flex-shrink-0">
+              <Wrench className="w-4 h-4 text-red-600" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide line-clamp-1">Maintenance</p>
+              <p className="text-lg sm:text-xl font-bold">{mockData.overview.pendingMaintenance}</p>
+              <p className="text-xs text-red-600 line-clamp-1">Pending</p>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base sm:text-lg">Activity Timeline</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div className="flex flex-col items-center flex-shrink-0">
+                  <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-full">
+                    <Eye className="w-3 h-3 text-blue-600" />
+                  </div>
+                  <div className="w-px h-8 bg-gray-200 dark:bg-gray-700 mt-2"></div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium line-clamp-1">New inquiry received</p>
+                  <p className="text-xs text-gray-600 line-clamp-1">SOMA Apartment - Alex Rodriguez</p>
+                  <p className="text-xs text-gray-400 mt-1">1 hour ago</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div className="flex flex-col items-center flex-shrink-0">
+                  <div className="p-2 bg-green-100 dark:bg-green-900/40 rounded-full">
+                    <CheckCircle className="w-3 h-3 text-green-600" />
+                  </div>
+                  <div className="w-px h-8 bg-gray-200 dark:bg-gray-700 mt-2"></div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium line-clamp-1">Rent payment received</p>
+                  <p className="text-xs text-gray-600 line-clamp-1">Sarah Johnson - $2,400</p>
+                  <p className="text-xs text-gray-400 mt-1">2 days ago</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div className="flex flex-col items-center flex-shrink-0">
+                  <div className="p-2 bg-purple-100 dark:bg-purple-900/40 rounded-full">
+                    <Calendar className="w-3 h-3 text-purple-600" />
+                  </div>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium line-clamp-1">Maintenance scheduled</p>
+                  <p className="text-xs text-gray-600 line-clamp-1">HVAC inspection - Unit 2B</p>
+                  <p className="text-xs text-gray-400 mt-1">3 days ago</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base sm:text-lg">Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 gap-3">
+              <Button
+                variant="outline"
+                className="h-12 justify-start gap-3 hover:bg-purple-50 hover:border-purple-200 transition-all duration-200 bg-transparent min-h-[44px]"
+              >
+                <div className="p-1.5 bg-purple-100 dark:bg-purple-900/40 rounded flex-shrink-0">
+                  <Plus className="w-4 h-4 text-purple-600" />
+                </div>
+                <span className="font-medium">Add Property</span>
+              </Button>
+
+              <InviteTenantDialog
+                propertyId="demo-property"
+                propertyTitle="Demo Property"
+                trigger={
+                  <Button
+                    variant="outline"
+                    className="h-12 justify-start gap-3 hover:bg-blue-50 hover:border-blue-200 transition-all duration-200 bg-transparent min-h-[44px]"
+                  >
+                    <div className="p-1.5 bg-blue-100 dark:bg-blue-900/40 rounded flex-shrink-0">
+                      <UserPlus className="w-4 h-4 text-blue-600" />
+                    </div>
+                    <span className="font-medium">Invite Tenant</span>
+                  </Button>
+                }
+              />
+
+              <Button
+                variant="outline"
+                className="h-12 justify-start gap-3 hover:bg-green-50 hover:border-green-200 transition-all duration-200 bg-transparent min-h-[44px]"
+              >
+                <div className="p-1.5 bg-green-100 dark:bg-green-900/40 rounded flex-shrink-0">
+                  <Megaphone className="w-4 h-4 text-green-600" />
+                </div>
+                <span className="font-medium">Send Broadcast</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                className="h-12 justify-start gap-3 hover:bg-orange-50 hover:border-orange-200 transition-all duration-200 bg-transparent min-h-[44px]"
+              >
+                <div className="p-1.5 bg-orange-100 dark:bg-orange-900/40 rounded flex-shrink-0">
+                  <Bell className="w-4 h-4 text-orange-600" />
+                </div>
+                <span className="font-medium">Create Reminder</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+
+  const renderProperties = () => (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold">Properties</h2>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Manage your property listings</p>
+        </div>
+        <Button className="min-h-[44px]">
+          <Plus className="w-4 h-4 mr-2" />
+          Add Property
+        </Button>
+      </div>
+
+      {role === "owner" && (
+        <div className="space-y-4">
+          <h3 className="text-base sm:text-lg font-semibold">Property Management</h3>
+          {mockData.properties.map((property) => (
+            <Card key={property.id} className="p-4 sm:p-6">
+              <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-semibold text-base sm:text-lg mb-2 line-clamp-2">{property.title}</h4>
+                  <p className="text-gray-600 mb-4 line-clamp-1">{property.location}</p>
+                  <div className="flex items-center gap-3 sm:gap-4 text-sm text-gray-500">
+                    <span className="flex items-center gap-1">
+                      <Bed className="w-4 h-4 flex-shrink-0" />
+                      {property.bedrooms} bed
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Bath className="w-4 h-4 flex-shrink-0" />
+                      {property.bathrooms} bath
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Square className="w-4 h-4 flex-shrink-0" />
+                      {property.sqft} sqft
+                    </span>
+                  </div>
+                </div>
+                <div className="w-full lg:w-80">
+                  <InviteManagerDialog
+                    propertyId={property.id}
+                    currentManagerId="manager-1" // Demo: some properties have managers
+                  />
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {role !== "owner" && (
+        <>
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Input
+                placeholder="Search properties..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 min-h-[44px]"
+              />
+            </div>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger className="w-full sm:w-48 min-h-[44px]">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Properties</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="occupied">Occupied</SelectItem>
+                <SelectItem value="vacant">Vacant</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 sm:gap-6">
+            {mockData.properties.map((property) => (
+              <Card
+                key={property.id}
+                className="overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer h-[400px] flex flex-col"
+                onClick={() => router.push(`/my-properties/${property.id}`)}
+              >
+                <div className="relative h-48 flex-shrink-0">
+                  <div className="aspect-[4/3] bg-gradient-to-br from-gray-100 to-gray-200 h-full">
+                    <img
+                      src={property.image || "/placeholder.svg"}
+                      alt={property.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="absolute top-3 left-3 flex gap-2">
+                    <Badge className={property.status === "active" ? "bg-green-500" : "bg-gray-500"}>
+                      {property.status}
+                    </Badge>
+                    <Badge
+                      variant="outline"
+                      className={
+                        property.occupancy === "occupied" ? "bg-blue-50 text-blue-700" : "bg-orange-50 text-orange-700"
+                      }
+                    >
+                      {property.occupancy}
+                    </Badge>
+                  </div>
+                </div>
+
+                <div className="p-3 sm:p-4 space-y-3 flex-1 flex flex-col">
+                  <div>
+                    <h3 className="font-semibold text-base sm:text-lg line-clamp-2">{property.title}</h3>
+                    <p className="text-sm text-gray-600 flex items-center gap-1 line-clamp-1">
+                      <MapPin className="w-3 h-3 flex-shrink-0" />
+                      {property.location}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between text-sm">
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <span className="flex items-center gap-1">
+                        <Bed className="w-3 h-3 flex-shrink-0" />
+                        {property.bedrooms}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Bath className="w-3 h-3 flex-shrink-0" />
+                        {property.bathrooms}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Square className="w-3 h-3 flex-shrink-0" />
+                        {property.sqft}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="text-base sm:text-lg font-bold text-green-600">${property.price}/mo</div>
+                    <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
+                  </div>
+
+                  {property.tenant && (
+                    <div className="flex items-center gap-2 p-2 bg-blue-50 dark:bg-blue-900/20 rounded">
+                      <Users className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                      <span className="text-sm font-medium line-clamp-1">{property.tenant}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t mt-auto">
+                    <span className="flex items-center gap-1">
+                      <Eye className="w-3 h-3 flex-shrink-0" />
+                      {property.views} views
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <MessageSquare className="w-3 h-3 flex-shrink-0" />
+                      {property.inquiries} inquiries
+                    </span>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+
+  const renderTenants = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold">Tenant Management</h2>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">Manage your tenants and leases</p>
+        </div>
+      </div>
+      <Tabs defaultValue="active" className="space-y-4">
+        <div className="sticky top-0 z-10 bg-white dark:bg-gray-900 pb-4">
+          <TabsList className="grid w-full grid-cols-3 h-12">
+            <TabsTrigger value="active" className="text-sm">
+              Active
+            </TabsTrigger>
+            <TabsTrigger value="pending" className="text-sm">
+              Pending
+            </TabsTrigger>
+            <TabsTrigger value="ended" className="text-sm">
+              Ended
+            </TabsTrigger>
+          </TabsList>
+        </div>
+        <TabsContent value="active" className="space-y-4">
+          {mockData.tenants.active.map((tenant) => (
+            <Card key={tenant.id} className="hover:shadow-md transition-shadow">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+                    <Avatar className="h-10 w-10 sm:h-12 sm:w-12 flex-shrink-0">
+                      <AvatarImage src={tenant.avatar || "/placeholder.svg"} />
+                      <AvatarFallback>
+                        {tenant.name
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-sm sm:text-base line-clamp-1">{tenant.name}</h3>
+                      <p className="text-sm text-gray-600 line-clamp-1">
+                        {tenant.property} - {tenant.unit}
+                      </p>
+                      <p className="text-sm text-green-600 font-medium">${tenant.rentAmount}/mo</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="hover:bg-blue-50 bg-transparent min-h-[44px] flex-1 sm:flex-none"
+                    >
+                      <Phone className="w-4 h-4 mr-1" />
+                      <span className="hidden sm:inline">Call</span>
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="hover:bg-purple-50 bg-transparent min-h-[44px] flex-1 sm:flex-none"
+                    >
+                      <Mail className="w-4 h-4 mr-1" />
+                      <span className="hidden sm:inline">Message</span>
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case "overview":
+        return renderOverview()
+      case "properties":
+        return renderProperties()
+      case "tenants":
+        return renderTenants()
+      default:
+        return (
+          <div className="flex items-center justify-center h-64">
+            <div className="text-center">
+              <h3 className="text-lg font-semibold mb-2">Coming Soon</h3>
+              <p className="text-gray-600">This section is under development</p>
+            </div>
+          </div>
+        )
+    }
   }
 
   return (
-    <TooltipProvider>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 overflow-y-auto scroll-ios pb-[96px] pb-safe">
-        <div className="sticky top-0 z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-b border-gray-200/20 p-4 sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold">My Properties</h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Manage your properties and tenants</p>
+    <WithRoleHint requiredRoles={["manager", "owner"]}>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="max-w-7xl mx-auto">
+          <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-20">
+            <div className="px-4 sm:px-6 py-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h1 className="text-xl sm:text-2xl font-bold">My Properties</h1>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Professional property management</p>
+                </div>
+                <Button className="bg-purple-600 hover:bg-purple-700 min-h-[44px]">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Property
+                </Button>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Button
-                onClick={() => setShowBroadcastModal(true)}
-                className="hidden sm:flex items-center gap-2"
-                size="sm"
-              >
-                <Megaphone className="w-4 h-4" />
-                Broadcast
-              </Button>
-              <Button size="sm" className="flex-1 sm:flex-none">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Property
-              </Button>
-            </div>
-          </div>
-        </div>
 
-        <div className="p-4 sm:p-6 space-y-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <Card className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">Properties</p>
-                  <p className="text-lg sm:text-2xl font-bold">{properties.length}</p>
-                  <p className="text-xs text-green-600">{activeProperties.length} active</p>
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <div className="px-4 sm:px-6">
+                <div className="overflow-x-auto">
+                  <TabsList className="grid grid-cols-9 h-12 bg-gray-100 dark:bg-gray-700 min-w-[800px] sm:min-w-0">
+                    <TabsTrigger value="overview" className="text-xs sm:text-sm min-h-[44px]">
+                      <BarChart3 className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Overview</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="properties" className="text-xs sm:text-sm min-h-[44px]">
+                      <Building2 className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Properties</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="tenants" className="text-xs sm:text-sm min-h-[44px]">
+                      <Users className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Tenants</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="house-groups" className="text-xs sm:text-sm min-h-[44px]">
+                      <MessageCircle className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Groups</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="reminders" className="text-xs sm:text-sm min-h-[44px]">
+                      <Bell className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Reminders</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="broadcasts" className="text-xs sm:text-sm min-h-[44px]">
+                      <Megaphone className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Broadcasts</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="maintenance" className="text-xs sm:text-sm min-h-[44px]">
+                      <Wrench className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Maintenance</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="leads" className="text-xs sm:text-sm min-h-[44px]">
+                      <Target className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Leads</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="settings" className="text-xs sm:text-sm min-h-[44px]">
+                      <Settings className="w-4 h-4 mr-1 sm:mr-2" />
+                      <span className="hidden sm:inline">Settings</span>
+                    </TabsTrigger>
+                  </TabsList>
                 </div>
-                <Building2 className="h-6 w-6 sm:h-8 sm:w-8 text-blue-500" />
               </div>
-            </Card>
-            <Card className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">Tenants</p>
-                  <p className="text-lg sm:text-2xl font-bold">{activeTenants.length}</p>
-                  <p className="text-xs text-green-600">+1 this month</p>
-                </div>
-                <Users className="h-6 w-6 sm:h-8 sm:w-8 text-green-500" />
-              </div>
-            </Card>
-            <Card className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">Revenue</p>
-                  <p className="text-lg sm:text-2xl font-bold">$4.0k</p>
-                  <p className="text-xs text-green-600">+8% this month</p>
-                </div>
-                <DollarSign className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-500" />
-              </div>
-            </Card>
-            <Card className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400">Occupancy</p>
-                  <p className="text-lg sm:text-2xl font-bold">100%</p>
-                  <p className="text-xs text-green-600">All occupied</p>
-                </div>
-                <TrendingUp className="h-6 w-6 sm:h-8 sm:w-8 text-purple-500" />
-              </div>
-            </Card>
+            </Tabs>
           </div>
 
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-            <div className="sticky top-[120px] z-30 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm -mx-4 px-4 py-2 border-b border-gray-200/20">
-              <TabsList className="grid w-full grid-cols-3 h-12">
-                <TabsTrigger value="properties" className="text-xs sm:text-sm">
-                  Properties
-                </TabsTrigger>
-                <TabsTrigger value="tenants" className="text-xs sm:text-sm">
-                  Tenants
-                </TabsTrigger>
-                <TabsTrigger value="reminders" className="text-xs sm:text-sm">
-                  Reminders
-                </TabsTrigger>
-              </TabsList>
-            </div>
-
-            <TabsContent value="properties" className="mt-6">
-              <div className="space-y-4 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:space-y-0">
-                {properties.map((property) => (
-                  <Card
-                    key={property.id}
-                    className="overflow-hidden hover:shadow-lg transition-all duration-200 active:scale-[0.98] cursor-pointer"
-                    onClick={() => handlePropertyClick(property.id)}
-                  >
-                    <div className="relative">
-                      <div className="aspect-[4/3] bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700">
-                        <img
-                          src={property.image || "/placeholder.svg"}
-                          alt={property.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="absolute top-3 left-3 flex gap-2">
-                        <Badge
-                          className={
-                            property.status === "active" ? "bg-green-500 text-white" : "bg-gray-500 text-white"
-                          }
-                        >
-                          {property.status}
-                        </Badge>
-                        <Badge variant="outline" className="bg-white/90">
-                          {property.type === "apartment" ? "Apartment" : "Roommate"}
-                        </Badge>
-                      </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="absolute top-3 right-3 h-8 w-8 bg-white/90 hover:bg-white"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem>
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="text-red-600">
-                            <Trash2 className="w-4 h-4 mr-2" />
-                            Delete
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-
-                    <div className="p-4 space-y-3">
-                      <div>
-                        <h3 className="font-semibold text-base sm:text-lg line-clamp-2">{property.title}</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-1">
-                          <MapPin className="w-3 h-3" />
-                          {property.location}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center gap-3">
-                          <span className="flex items-center gap-1">
-                            <Bed className="w-3 h-3" />
-                            {property.bedrooms}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Bath className="w-3 h-3" />
-                            {property.bathrooms}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <Square className="w-3 h-3" />
-                            {property.sqft}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                          <span className="font-medium">{property.rating}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between">
-                        <div className="text-lg font-bold text-green-600">{property.price}</div>
-                        <ChevronRight className="w-5 h-5 text-gray-400" />
-                      </div>
-
-                      <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t">
-                        <span className="flex items-center gap-1">
-                          <Eye className="w-3 h-3" />
-                          {property.views} views
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <MessageSquare className="w-3 h-3" />
-                          {property.inquiries} inquiries
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3" />
-                          {new Date(property.postedDate).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="tenants" className="mt-6 space-y-6">
-              <div>
-                <h3 className="text-lg font-semibold mb-4">Active Tenants</h3>
-                <div className="space-y-3 sm:grid sm:grid-cols-2 lg:grid-cols-3 sm:gap-4 sm:space-y-0">
-                  {activeTenants.map((tenant) => (
-                    <Card key={tenant.id} className="hover:shadow-md transition-shadow">
-                      <div className="p-4">
-                        <div className="flex items-center gap-3 mb-4">
-                          <Avatar className="h-12 w-12">
-                            <AvatarImage src={tenant.avatar || "/placeholder.svg"} alt={tenant.name} />
-                            <AvatarFallback className="bg-blue-100 text-blue-600">
-                              {tenant.name
-                                .split(" ")
-                                .map((n) => n[0])
-                                .join("")}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-semibold truncate">{tenant.name}</h4>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">{tenant.unit}</p>
-                          </div>
-                          <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                            {tenant.status}
-                          </Badge>
-                        </div>
-
-                        <div className="space-y-2 mb-4">
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Monthly Rent</span>
-                            <span className="font-semibold text-green-600">${tenant.rentAmount}</span>
-                          </div>
-                          <div className="flex justify-between items-center">
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Lease Period</span>
-                            <span className="text-sm">
-                              {tenant.leaseStart} - {tenant.leaseEnd}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2">
-                          <Button size="sm" variant="outline" className="flex-1 bg-transparent">
-                            <Phone className="w-3 h-3 mr-1" />
-                            Call
-                          </Button>
-                          <Button size="sm" variant="outline" className="flex-1 bg-transparent">
-                            <Mail className="w-3 h-3 mr-1" />
-                            Message
-                          </Button>
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-lg font-semibold mb-4">Pending Invites</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {pendingInvites.map((invite) => (
-                    <Card key={invite.id}>
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="font-mono text-sm bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
-                            {invite.code}
-                          </div>
-                          <Badge variant="outline" className="text-orange-600 border-orange-200">
-                            {invite.status}
-                          </Badge>
-                        </div>
-                        <div className="space-y-2 text-sm">
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Created:</span>
-                            <span>{invite.createdAt}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600 dark:text-gray-400">Expires in:</span>
-                            <span className="text-orange-600">{invite.expiresAt}</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="reminders" className="mt-6 space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Create Reminder</CardTitle>
-                  <CardDescription>Set up reminders for rent, maintenance, or custom tasks</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleReminderSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="reminder-type">Type *</Label>
-                        <Select
-                          value={reminderForm.type}
-                          onValueChange={(value) => setReminderForm({ ...reminderForm, type: value })}
-                        >
-                          <SelectTrigger className={reminderErrors.type ? "border-red-500" : ""}>
-                            <SelectValue placeholder="Select reminder type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Rent">Rent</SelectItem>
-                            <SelectItem value="Maintenance">Maintenance</SelectItem>
-                            <SelectItem value="Custom">Custom</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        {reminderErrors.type && <p className="text-sm text-red-500">{reminderErrors.type}</p>}
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="reminder-description">Description *</Label>
-                        <Input
-                          id="reminder-description"
-                          value={reminderForm.description}
-                          onChange={(e) => setReminderForm({ ...reminderForm, description: e.target.value })}
-                          placeholder="Enter reminder description"
-                          className={reminderErrors.description ? "border-red-500" : ""}
-                        />
-                        {reminderErrors.description && (
-                          <p className="text-sm text-red-500">{reminderErrors.description}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      <Label>Schedule</Label>
-                      <RadioGroup
-                        value={reminderForm.scheduleType}
-                        onValueChange={(value) => setReminderForm({ ...reminderForm, scheduleType: value })}
-                      >
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="single" id="single" />
-                          <Label htmlFor="single">Single date</Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="monthly" id="monthly" />
-                          <Label htmlFor="monthly">Monthly on specific day</Label>
-                        </div>
-                      </RadioGroup>
-
-                      {reminderForm.scheduleType === "single" && (
-                        <div className="space-y-2">
-                          <Input
-                            type="date"
-                            value={reminderForm.singleDate}
-                            onChange={(e) => setReminderForm({ ...reminderForm, singleDate: e.target.value })}
-                            className={reminderErrors.singleDate ? "border-red-500" : ""}
-                          />
-                          {reminderErrors.singleDate && (
-                            <p className="text-sm text-red-500">{reminderErrors.singleDate}</p>
-                          )}
-                        </div>
-                      )}
-
-                      {reminderForm.scheduleType === "monthly" && (
-                        <div className="space-y-2">
-                          <Select
-                            value={reminderForm.monthlyDay}
-                            onValueChange={(value) => setReminderForm({ ...reminderForm, monthlyDay: value })}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select day of month" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
-                                <SelectItem key={day} value={day.toString()}>
-                                  Day {day}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-3">
-                      <Label>Scope</Label>
-                      <RadioGroup
-                        value={reminderForm.scope}
-                        onValueChange={(value) =>
-                          setReminderForm({ ...reminderForm, scope: value, specificTenants: [] })
-                        }
-                      >
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="all" id="all-tenants" />
-                          <Label htmlFor="all-tenants">All tenants of this property</Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="specific" id="specific-tenants" />
-                          <Label htmlFor="specific-tenants">Specific tenants</Label>
-                        </div>
-                      </RadioGroup>
-
-                      {reminderForm.scope === "specific" && (
-                        <div className="space-y-2">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {dummyTenants.map((tenant) => (
-                              <div key={tenant.id} className="flex items-center space-x-2">
-                                <Checkbox
-                                  id={`tenant-${tenant.id}`}
-                                  checked={reminderForm.specificTenants.includes(tenant.id)}
-                                  onCheckedChange={() => handleTenantToggle(tenant.id)}
-                                />
-                                <Label htmlFor={`tenant-${tenant.id}`} className="text-sm">
-                                  {tenant.name}
-                                </Label>
-                              </div>
-                            ))}
-                          </div>
-                          {reminderErrors.specificTenants && (
-                            <p className="text-sm text-red-500">{reminderErrors.specificTenants}</p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex justify-end">
-                      <Button type="submit">Create Reminder</Button>
-                    </div>
-                  </form>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Upcoming Reminders</CardTitle>
-                  <CardDescription>View and manage your scheduled reminders</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {reminders.map((reminder) => (
-                      <div key={reminder.id} className="flex items-center justify-between p-4 border rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <div className="flex-shrink-0">
-                            <Badge
-                              variant="outline"
-                              className={
-                                reminder.type === "rent"
-                                  ? "bg-blue-50 text-blue-700 border-blue-200"
-                                  : reminder.type === "maintenance"
-                                    ? "bg-orange-50 text-orange-700 border-orange-200"
-                                    : "bg-gray-50 text-gray-700 border-gray-200"
-                              }
-                            >
-                              {reminder.type}
-                            </Badge>
-                          </div>
-                          <div className="flex-1">
-                            <h4 className="font-medium">{reminder.description}</h4>
-                            <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400 mt-1">
-                              <span className="flex items-center gap-1">
-                                <CalendarIcon className="w-3 h-3" />
-                                {reminder.dueDate}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <User className="w-3 h-3" />
-                                {reminder.scope}
-                              </span>
-                            </div>
-                          </div>
-                          <Badge
-                            variant="outline"
-                            className={
-                              reminder.priority === "high"
-                                ? "bg-red-50 text-red-700 border-red-200"
-                                : reminder.priority === "medium"
-                                  ? "bg-yellow-50 text-yellow-700 border-yellow-200"
-                                  : "bg-green-50 text-green-700 border-green-200"
-                            }
-                          >
-                            {reminder.priority}
-                          </Badge>
-                        </div>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
-                              <MoreVertical className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem>
-                              <Edit className="w-4 h-4 mr-2" />
-                              Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <CheckCircle className="w-4 h-4 mr-2" />
-                              Mark Complete
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="text-red-600">
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+          <div className="h-[calc(100vh-200px)] overflow-y-auto scroll-ios">
+            <div className="p-4 sm:p-6 pb-safe">{renderContent()}</div>
+          </div>
         </div>
-
-        <div className="fixed right-4 sm:hidden z-20" style={{ bottom: "calc(72px + env(safe-area-inset-bottom))" }}>
-          <Button
-            size="lg"
-            onClick={() => setShowBroadcastModal(true)}
-            className="rounded-full w-16 h-16 shadow-xl bg-blue-600 hover:bg-blue-700 border-4 border-white dark:border-gray-900"
-          >
-            <Megaphone className="w-6 h-6" />
-          </Button>
-        </div>
-
-        <Dialog open={showBroadcastModal} onOpenChange={setShowBroadcastModal}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>New Broadcast</DialogTitle>
-              <DialogDescription>Send a message to all tenants of this property</DialogDescription>
-            </DialogHeader>
-            <BroadcastDialogBody
-              broadcastForm={broadcastForm}
-              setBroadcastForm={setBroadcastForm}
-              broadcastErrors={broadcastErrors}
-              onSubmit={handleBroadcastSubmit}
-              onCancel={() => {
-                setShowBroadcastModal(false)
-                setBroadcastForm({ title: "", message: "", showIdentity: false })
-                setBroadcastErrors({})
-              }}
-            />
-          </DialogContent>
-        </Dialog>
-
-        <Dialog open={showInviteModal} onOpenChange={setShowInviteModal}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Generate Invite Link</DialogTitle>
-              <DialogDescription>Share this link with potential tenants</DialogDescription>
-            </DialogHeader>
-            <InviteDialogBody
-              inviteLink={inviteLink}
-              linkCopied={linkCopied}
-              onCopyLink={handleCopyLink}
-              onClose={() => setShowInviteModal(false)}
-            />
-          </DialogContent>
-        </Dialog>
       </div>
-    </TooltipProvider>
+    </WithRoleHint>
   )
 }

@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react"
 import { useRouter, useParams } from "next/navigation"
 import {
-  ArrowLeft,
   MapPin,
   Phone,
   Star,
@@ -25,6 +24,7 @@ import { Card } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ReportUserDialog } from "@/components/safety/report-user-dialog"
 import { useMediaQuery } from "@/hooks/use-media-query"
+import { BackButton } from "@/components/ui/back-button"
 
 interface AgentProfile {
   id: string
@@ -269,10 +269,7 @@ export default function AgentProfilePage() {
       {/* Header */}
       <div className="sticky top-0 z-10 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-b border-gray-200/20 dark:border-gray-800/20 p-4">
         <div className="flex items-center justify-between">
-          <Button variant="ghost" size="sm" onClick={() => router.back()}>
-            <ArrowLeft size={20} className="mr-2" />
-            Back
-          </Button>
+          <BackButton fallbackPath="/discover" size="sm" />
           <div className="flex items-center space-x-2">
             <ReportUserDialog userId={agent.id} userName={agent.name} variant="compact" />
             <Button variant="ghost" size="sm">

@@ -5,7 +5,6 @@ import type React from "react"
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   MapPin,
@@ -48,6 +47,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { BackButton } from "@/components/ui/back-button"
 
 // Mock property data - in real app this would come from API
 const mockProperty = {
@@ -65,11 +65,7 @@ const mockProperty = {
   inquiries: 8,
   status: "active",
   postedDate: "2024-01-10",
-  images: [
-    "/placeholder.svg?height=400&width=600",
-    "/placeholder.svg?height=400&width=600",
-    "/placeholder.svg?height=400&width=600",
-  ],
+  images: ["/placeholder.svg?height=400&width=600", "/placeholder.svg?height=400&width=600"],
   description:
     "Beautiful studio apartment in the heart of Mission District. Recently renovated with modern amenities and great natural light.",
   amenities: ["WiFi", "Laundry", "Parking", "Pet Friendly", "Gym"],
@@ -738,6 +734,7 @@ export default function PropertyDetailsPage({ params }: { params: { id: string }
               src={
                 mockProperty.images[currentImageIndex] ||
                 "/placeholder.svg?height=600&width=1200&query=modern apartment interior" ||
+                "/placeholder.svg" ||
                 "/placeholder.svg"
               }
               alt={`${mockProperty.title} - Image ${currentImageIndex + 1} of ${mockProperty.images.length}`}
@@ -848,16 +845,11 @@ export default function PropertyDetailsPage({ params }: { params: { id: string }
 
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
+              <BackButton
+                fallbackPath="/my-properties"
                 className="absolute top-4 sm:top-6 left-4 sm:left-6 bg-black/20 hover:bg-black/40 text-white border-0 transition-all duration-200 hover:scale-105 active:scale-95 min-w-[44px] min-h-[44px]"
-                onClick={() => router.back()}
-                aria-label="Go back to previous page"
-              >
-                <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" aria-hidden="true" />
-                <span className="hidden sm:inline">Back</span>
-              </Button>
+                size="sm"
+              />
             </TooltipTrigger>
             <TooltipContent>Go back</TooltipContent>
           </Tooltip>

@@ -20,9 +20,11 @@
    - Home Feed
    - Property Search & Discovery
    - Property Details
+   - Apartment Details
    - Roommate Matching
    - Chat & Messaging
    - Profile Management
+   - My Properties Management
    - Facility Management
    - Notifications
 
@@ -45,16 +47,16 @@
 
 #### Welcome/Splash Screen
 **Layout:**
-- Full-screen gradient background (Nigerian flag colors: green to white)
-- Centered HouseConnect logo (city skyline)
-- Animated floating property icons
-- Bottom action area
+- Full-screen purple gradient background (purple to pink gradients)
+- Centered HouseConnect logo with purple accents
+- Animated floating property icons with purple highlights
+- Bottom action area with purple primary buttons
 
 **Components:**
-- Large logo with subtle animation
+- Large logo with subtle purple animation
 - Tagline: "Connect. Live. Thrive."
-- "Get Started" primary button (rounded, elevated)
-- "Already have an account?" link
+- "Get Started" primary button (purple gradient, rounded, elevated)
+- "Already have an account?" link in purple accent
 
 **Behaviors:**
 - Auto-advance after 3 seconds or user tap
@@ -93,7 +95,7 @@
 - Floating action button (bottom right)
 
 **Footer:**
-- Bottom navigation (5 tabs: Home, Search, Match, Chat, Profile)
+- Bottom navigation (5 tabs: Discover, Add, Recs, Chats, Mine)
 
 #### Components
 - **Property Cards:** Image carousel, price, location, quick stats, heart icon
@@ -170,39 +172,43 @@
 - Review pagination
 - Contact form modal
 
-### 5. Roommate Matching
+### 5. Apartment Details (Public View)
 
-#### Layout (Mobile - Tinder-style)
-**Header:**
-- Safe Mode toggle
-- Filter button
-- Match count indicator
+#### Layout Structure
+**Hero Media Gallery:**
+- High-impact media carousel with professional presentation
+- Price and status badges with gradient overlay
+- Thumbnail navigation (desktop) and swipe gestures (mobile)
+- Media count indicator and current index display
 
-**Body:**
-- Full-screen profile cards
-- Swipe area with action hints
-- Bottom action buttons
-
-#### Layout (Desktop - Grid)
-**Header:**
-- Search and filter controls
-- Grid/card view toggle
-
-**Body:**
-- Profile cards in responsive grid
-- Pagination controls
+**Content Sections:**
+- Property information and specifications
+- Amenities showcase with icons
+- Location map integration
+- Manager contact information
+- Similar properties recommendations
 
 #### Components
-- **Profile Cards:** Large photo, name, age, bio, interests, lifestyle tags
-- **Action Buttons:** Pass (X), Like (Heart), Super Like (Star)
-- **Match Modal:** Celebration animation, chat button
-- **Filter Panel:** Age range, interests, lifestyle, distance
+**Enhanced Media Gallery:**
+- Support for photos, videos, and 360° tours
+- Smooth transitions and loading states
+- Keyboard navigation (←/→ arrows)
+- Touch-friendly swipe gestures
+- Graceful fallback images
+
+**Property Information:**
+- Detailed specifications with clear typography
+- Amenities grid with visual icons
+- Interactive location map
+- Manager profile with verification badges
+- Contact and booking actions
 
 #### Behaviors
-- Swipe gestures (mobile)
-- Card stack animation
-- Match celebration with confetti
-- Filter application with card refresh
+- Smooth carousel transitions
+- Responsive image loading
+- Interactive map functionality
+- Contact form modals
+- Social sharing capabilities
 
 ### 6. Chat & Messaging
 
@@ -254,45 +260,96 @@
 - Request status tracking
 - Provider rating system
 
+### 8. My Properties Management
+
+#### Layout Structure
+**Header:**
+- HouseConnect logo (left)
+- Property selector with dropdown
+- Notification bell with badge
+- Profile avatar (right)
+
+**Body:**
+- Sticky tab navigation (Overview, Tenants, Revenue, Reminders, Broadcasts)
+- Content area with infinite scroll
+- Floating action button (bottom right)
+
+**Footer:**
+- Bottom navigation (5 tabs: Discover, Add, Recs, Chats, Mine)
+
+#### Components
+- **Property Cards:** Image carousel, price, location, quick stats, heart icon
+- **Roommate Cards:** Profile photo, name, age, interests tags, compatibility score
+- **Facility Cards:** Service type, provider info, rating, book button
+- **Safe Mode Toggle:** Floating pill at top of feed
+- **Filter Chips:** Horizontal scrollable filter options
+
+#### Behaviors
+- Pull-to-refresh on feed
+- Infinite scroll loading
+- Card tap → detail view
+- Heart tap → save/unsave animation
+- Safe Mode toggle → content filtering
+- Swipe left/right on roommate cards → like/pass
+
 ---
 
 ## Navigation Flow
 
 ### Primary Navigation (Bottom Tabs)
-1. **Home** → Feed with properties, roommates, facilities
-2. **Search** → Advanced search and filters
-3. **Match** → Roommate matching interface
-4. **Chat** → Message conversations
-5. **Profile** → User profile and settings
+1. **Discover** → Feed with properties, roommates, facilities
+2. **Add** → Create listings (apartments/roommate search)
+3. **Recs** → Personalized recommendations
+4. **Chats** → Message conversations
+5. **Mine** → Profile and My Properties (dropup menu)
+
+### Mine Dropup Navigation
+- **My Profile** → Personal profile and settings
+- **My Properties** → Property management dashboard
 
 ### Secondary Navigation
-- **Deep Links:** Property details, roommate profiles, chat conversations
-- **Modal Overlays:** Filters, booking forms, image viewers
-- **Side Menu:** Settings, help, legal (accessible from profile)
+**Desktop Sidebar:**
+- Discover
+- Add Listing
+- My Properties
+- Recommendations
+- Chats
+- Profile
+
+**Deep Links:** Property details, apartment details, roommate profiles, chat conversations
+**Modal Overlays:** Filters, booking forms, image viewers, property management tools
 
 ### User Flow Examples
-1. **Property Search:** Home → Search → Filters → Property List → Property Details → Contact Agent
-2. **Roommate Matching:** Home → Match → Swipe Cards → Match → Chat
-3. **Facility Booking:** Home → Facilities → Service Provider → Book Service → Confirmation
+1. **Property Management:** Mine → My Properties → Property Details → Tenant Management
+2. **Property Search:** Discover → Apartment Details → Contact Manager → Schedule Viewing
+3. **Roommate Matching:** Discover → Swipe Cards → Match → Chat
+4. **Listing Creation:** Add → Property Type → Property Details → Manager Setup → Publish
 
 ---
 
 ## User Roles & Views
 
+### All Users (Universal Access)
+- **My Properties Dashboard:** Complete property management suite
+- **Tenant Management:** Active tenant tracking and communication
+- **Revenue Reporting:** Financial analytics and payment tracking
+- **Maintenance Coordination:** Service provider management
+- **Broadcast Messaging:** Tenant communication tools
+
 ### Tenant View
 - **Home Feed:** Properties, roommates, facilities
 - **Profile:** Personal info, preferences, verification status
-- **Restrictions:** Cannot list properties, limited facility access
+- **Property Management:** Can manage owned properties with manager designation
 
 ### Agent View
-- **Dashboard:** Property listings, inquiries, performance metrics
-- **Tools:** Bulk upload, analytics, lead management
-- **Profile:** Professional verification, portfolio showcase
+- **Professional Dashboard:** Enhanced property listings and analytics
+- **Verification Badge:** "Verified Agent" status display
+- **Advanced Tools:** Bulk upload, lead management, performance metrics
 
 ### Owner View
-- **Dashboard:** Property management, tenant communications, maintenance
-- **Privacy:** Not visible in public roommate matching
-- **Tools:** Rent collection, expense tracking, tenant screening
+- **Privacy Protection:** Owner information never publicly displayed
+- **Manager Designation:** Required manager assignment for public listings
+- **Property Control:** Full property management capabilities
 
 ### Admin View
 - **Control Panel:** User management, content moderation, system settings
@@ -303,140 +360,140 @@
 
 ## Interaction Patterns
 
-### Swipe-Based Matching
-- **Cards:** Full-screen profile cards with smooth animations
-- **Gestures:** Swipe right (like), left (pass), up (super like)
-- **Feedback:** Visual hints, haptic feedback, card rotation
-- **Actions:** Bottom buttons for non-swipe users
+### Property Management Interface
+- **Card-Based Layout:** Property cards with interactive elements
+- **Tab Navigation:** Smooth transitions between management sections
+- **Modal Workflows:** Property editing, tenant management, broadcast creation
+- **Quick Actions:** Floating action buttons and sidebar shortcuts
 
-### Map + List Toggle
-- **Toggle Button:** Animated switch between views
-- **State Persistence:** Remember user preference
-- **Smooth Transitions:** Fade between map and list
-- **Data Sync:** Consistent results across views
+### Media Gallery Interactions
+- **Swipe Gestures:** Touch-friendly navigation on mobile
+- **Keyboard Navigation:** Arrow key support on desktop
+- **Thumbnail Previews:** Hover states and click navigation
+- **Media Type Indicators:** Visual cues for photos, videos, 360° tours
 
-### Safe Mode Toggle
-- **Visual Indicator:** Floating pill with shield icon
-- **Content Filtering:** Show only verified users/properties
-- **State Indication:** Clear visual difference when active
-- **Quick Access:** Always visible during browsing
-
-### Floating Action Button
-- **Context Aware:** Changes based on current screen
-- **Actions:** Add property, create request, start chat
-- **Animation:** Smooth expand/collapse with options
-- **Positioning:** Bottom right, above navigation
-
-### In-App Chat Design
-- **Message Bubbles:** Rounded corners, color-coded by sender
-- **Timestamps:** Grouped and minimally intrusive
-- **Media Sharing:** Image thumbnails, document previews
-- **Status Indicators:** Sent, delivered, read states
+### Responsive Navigation
+- **Desktop:** Fixed sidebar with hover states
+- **Mobile:** Bottom navigation with dropup menus
+- **Tablet:** Adaptive layout with optimized touch targets
 
 ---
 
 ## Visual Style
 
-### Color Palette
+### Enhanced Color Palette
 **Primary Colors:**
-- Nigerian Green: #008751 (primary actions, success states)
+- Deep Purple: #7C3AED (primary actions, CTAs, gradients)
+- Vibrant Pink: #EC4899 (accent color, gradient combinations)
 - Clean White: #FFFFFF (backgrounds, cards)
 - Charcoal: #2D3748 (text, icons)
 
 **Secondary Colors:**
-- Warm Gold: #F6AD55 (accents, highlights)
-- Sky Blue: #4299E1 (links, info states)
-- Soft Gray: #F7FAFC (backgrounds, disabled states)
+- Light Purple: #A855F7 (hover states, secondary actions)
+- Purple Gradient: from-purple-600 to-pink-600 (hero sections, headings)
+- Blue-Purple: from-blue-500 to-purple-600 (secondary gradients)
+- Soft Purple: #F3E8FF (light backgrounds, cards)
 
-**Status Colors:**
-- Success: #48BB78
-- Warning: #ED8936
-- Error: #F56565
-- Info: #4299E1
+**Interactive States:**
+- Hover: Purple scaling (1.02x) with enhanced purple shadow
+- Active: Slight scale down (0.98x) with deeper purple shift
+- Focus: Purple accent border with accessibility compliance
 
-### Typography
-**Primary Font:** Inter (clean, modern, excellent readability)
-**Hierarchy:**
-- H1: 32px, Bold (page titles)
-- H2: 24px, SemiBold (section headers)
-- H3: 20px, Medium (card titles)
-- Body: 16px, Regular (main content)
-- Caption: 14px, Regular (metadata)
+### Modern Typography System
+**Primary Font:** Inter (optimized for readability across devices)
+**Responsive Hierarchy:**
+- H1: clamp(24px, 4vw, 32px), Bold (page titles)
+- H2: clamp(20px, 3vw, 24px), SemiBold (section headers)
+- H3: clamp(18px, 2.5vw, 20px), Medium (card titles)
+- Body: clamp(14px, 2vw, 16px), Regular (main content)
+- Caption: clamp(12px, 1.5vw, 14px), Regular (metadata)
 
-### Component Styling
+### Enhanced Component Styling
 **Cards:**
 - Rounded corners (12px radius)
-- Subtle shadows (0 2px 8px rgba(0,0,0,0.1))
-- White background with border
+- Subtle shadows with hover enhancement
+- Smooth transitions (200ms ease-in-out)
+- Responsive padding and margins
 
 **Buttons:**
-- Primary: Green background, white text, rounded
-- Secondary: White background, green border, green text
-- Floating: Circular, elevated shadow, icon-only
+- Minimum 44px touch targets
+- Hover scaling and color transitions
+- Loading states with spinners
+- Disabled states with reduced opacity
 
-**Inputs:**
-- Rounded borders (8px radius)
-- Focus states with green accent
-- Placeholder text in gray
+**Interactive Elements:**
+- Ripple effects on mobile
+- Hover states on desktop
+- Focus indicators for accessibility
+- Smooth state transitions
 
-### Animation & Interactions
+### Advanced Animation System
 **Micro-interactions:**
-- Button press feedback (scale down slightly)
-- Card hover effects (subtle lift)
+- Button press feedback (scale and haptic)
+- Card hover effects (lift and shadow)
 - Loading states with skeleton screens
 - Success animations (checkmarks, confetti)
+- Toast notifications with slide-in effects
 
 **Page Transitions:**
 - Smooth slide animations between screens
 - Modal overlays with backdrop blur
-- Tab switching with horizontal slide
+- Tab switching with fade/slide combinations
+- Parallax scrolling effects
 
-### Nigerian Cultural Elements
-**Visual Touches:**
-- Subtle geometric patterns inspired by traditional textiles
-- Color combinations reflecting Nigerian flag
-- Local imagery in onboarding and empty states
-- Currency formatting (₦) throughout the app
+**Performance Optimizations:**
+- All animations under 300ms
+- GPU-accelerated transforms
+- Reduced motion support
+- Mobile-optimized interactions
 
-### Responsive Design
-**Mobile-First Approach:**
-- Touch-friendly button sizes (44px minimum)
-- Thumb-reachable navigation
-- Swipe gestures for primary actions
-- Optimized for one-handed use
+### Accessibility Enhancements
+**WCAG AA Compliance:**
+- Minimum 4.5:1 contrast ratios
+- 44px minimum touch targets
+- Keyboard navigation support
+- Screen reader compatibility
 
-**Desktop Adaptations:**
-- Grid layouts for property/roommate browsing
-- Sidebar navigation for complex flows
-- Hover states and keyboard shortcuts
-- Multi-column layouts for efficiency
+**Responsive Design:**
+- Mobile-first approach
+- Breakpoints: 480px, 768px, 1024px, 1200px
+- Flexible layouts with CSS Grid and Flexbox
+- Touch-friendly interactions
+
+**Motion Sensitivity:**
+- Reduced motion media queries
+- Alternative static states
+- User preference detection
 
 ---
 
 ## Technical Implementation Notes
 
-### State Management
-- User authentication state
-- Property/roommate filters and preferences
-- Chat message synchronization
-- Offline data caching
+### Enhanced State Management
+- Property management state persistence
+- Media gallery state synchronization
+- Tab navigation state management
+- User preference caching
 
-### Performance Considerations
-- Image lazy loading and optimization
-- Infinite scroll with virtual scrolling
-- Map clustering for performance
-- Background sync for messages
+### Performance Optimizations
+- Image lazy loading with intersection observer
+- Virtual scrolling for large property lists
+- Media gallery optimization with preloading
+- Skeleton loading states for perceived performance
 
-### Accessibility
-- Screen reader support
-- High contrast mode compatibility
-- Keyboard navigation
-- Voice input capabilities
+### Advanced Accessibility
+- ARIA labels and roles throughout
+- Keyboard navigation patterns
+- Screen reader announcements
+- High contrast mode support
+- Reduced motion preferences
 
-### Platform-Specific Features
-- Push notifications for matches and messages
-- Deep linking for shared properties
-- Camera integration for profile photos
-- Location services for nearby searches
+### Modern Platform Features
+- Progressive Web App capabilities
+- Offline functionality for core features
+- Push notifications for property updates
+- Camera integration for property photos
+- Location services for property mapping
+- Touch gestures and haptic feedback
 
-This technical design document provides a comprehensive blueprint for building HouseConnect's frontend, with detailed specifications that can be implemented by development teams or fed into AI tools for automated development.
+This updated technical design document reflects the current state of HouseConnect with modern property management capabilities, enhanced user experience patterns, and comprehensive accessibility features that provide a professional, polished platform for all users.

@@ -18,6 +18,7 @@ import {
   X,
   Building,
   ChevronRight,
+  Home,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -478,17 +479,42 @@ export function ProfileTab() {
         </CardContent>
       </Card>
 
-      {/* My Properties quick access section for mobile */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Building className="h-5 w-5 mr-2 text-blue-500" />
-            My Properties
-          </CardTitle>
-          <CardDescription>Manage your apartment listings and roommate searches</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Home className="h-5 w-5 mr-2 text-green-500" />
+              My Homes
+            </CardTitle>
+            <CardDescription>Manage your living spaces and roommate connections</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/my-homes">
+              <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
+                    <Home className="w-5 h-5 text-green-600 dark:text-green-400" />
+                  </div>
+                  <div>
+                    <p className="font-medium">View My Homes</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Current living arrangements</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-5 h-5 text-gray-400" />
+              </div>
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Building className="h-5 w-5 mr-2 text-blue-500" />
+              My Properties
+            </CardTitle>
+            <CardDescription>Manage your apartment listings and roommate searches</CardDescription>
+          </CardHeader>
+          <CardContent>
             <Link href="/my-properties">
               <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer">
                 <div className="flex items-center space-x-3">
@@ -503,20 +529,9 @@ export function ProfileTab() {
                 <ChevronRight className="w-5 h-5 text-gray-400" />
               </div>
             </Link>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="text-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                <div className="text-2xl font-bold text-green-600 dark:text-green-400">3</div>
-                <div className="text-sm text-green-600 dark:text-green-400">Active Listings</div>
-              </div>
-              <div className="text-center p-3 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">12</div>
-                <div className="text-sm text-orange-600 dark:text-orange-400">Total Inquiries</div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Profile Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>

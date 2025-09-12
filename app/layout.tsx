@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   description:
     "Discover your ideal home and connect with compatible roommates through our smart platform. Find, match, and manage with confidence.",
   generator: "v0.app",
+  viewport: "width=device-width, initial-scale=1",
 }
 
 export default function RootLayout({

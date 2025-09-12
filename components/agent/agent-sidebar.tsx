@@ -2,13 +2,15 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, Building, MessageCircle, User, Settings, BarChart3 } from "lucide-react"
+import { LayoutDashboard, Building, MessageCircle, User, Settings, BarChart3, Users, Shield } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const agentNavItems = [
   { href: "/agent/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/agent/properties", label: "Properties", icon: Building },
+  { href: "/agent/leads", label: "Leads", icon: Users },
   { href: "/agent/messages", label: "Messages", icon: MessageCircle },
+  { href: "/agent/verification", label: "Verification", icon: Shield },
   { href: "/agent/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/agent/profile", label: "Profile", icon: User },
   { href: "/agent/settings", label: "Settings", icon: Settings },
@@ -18,7 +20,7 @@ export function AgentSidebar() {
   const pathname = usePathname()
 
   return (
-    <aside className="w-64 border-r bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4 flex-col hidden md:flex">
+    <aside className="w-72 h-full border-r bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-4 flex flex-col">
       <div className="mb-8">
         <h2 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent p-3">
           Agent Panel
