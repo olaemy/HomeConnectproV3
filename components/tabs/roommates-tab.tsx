@@ -280,9 +280,6 @@ export function RoommatesTab() {
   if (isDesktop) {
     return (
       <div className="h-full flex flex-col">
-        <div className="sticky top-0 z-10 p-4 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-200/20">
-          <SafeModeToggle enabled={safeMode} />
-        </div>
         <div className="flex-1 overflow-y-auto scroll-ios">
           <div className="p-4 pb-safe grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
             {filteredRoommates.map((roommate) => (
@@ -310,20 +307,19 @@ export function RoommatesTab() {
                     <ReportUserDialog userId={roommate.id} userName={roommate.name} variant="icon-only" />
                   </div>
 
-                  <div className="absolute top-3 left-1/2 transform -translate-x-1/2">
-                    <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-1 rounded-full text-xs font-semibold shadow-md">
-                      {Math.floor(Math.random() * 30) + 70}% Match
-                    </div>
-                  </div>
-
                   <div className="absolute bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent w-full">
                     <h3 className="text-white font-bold text-lg line-clamp-1">
                       {roommate.name}, {roommate.age}
                     </h3>
-                    <p className="text-white/90 text-sm flex items-center line-clamp-1">
-                      <MapPin size={12} className="mr-1 flex-shrink-0" />
-                      {roommate.location}
-                    </p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-white/90 text-sm flex items-center line-clamp-1 max-w-[70%]">
+                        <MapPin size={12} className="mr-1 flex-shrink-0" />
+                        <span className="truncate">{roommate.location}</span>
+                      </p>
+                      <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-2 py-0.5 rounded-full text-xs font-semibold shadow-md">
+                        {Math.floor(Math.random() * 30) + 70}%
+                      </div>
+                    </div>
                   </div>
                 </div>
 
