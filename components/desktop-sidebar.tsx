@@ -2,10 +2,22 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Heart, Plus, MessageCircle, User, Settings, Building2, Search, Home } from "lucide-react"
+import { Heart, Plus, MessageCircle, User, Settings, Building2, Search, Home, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CityLogo } from "@/components/ui/city-logo"
 import { useRole } from "@/hooks/use-role"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useAuth } from "@/hooks/use-auth"
 
 interface DesktopSidebarProps {
   activeTab: string
@@ -14,6 +26,7 @@ interface DesktopSidebarProps {
 export function DesktopSidebar({ activeTab }: DesktopSidebarProps) {
   const pathname = usePathname()
   const { role } = useRole()
+  const { logout } = useAuth()
 
   const getNavigationForRole = () => {
     const baseNavigation = [
@@ -99,8 +112,8 @@ export function DesktopSidebar({ activeTab }: DesktopSidebarProps) {
         </div>
       </nav>
 
-      {/* Settings */}
-      <div className="p-4 border-t border-white/20 dark:border-gray-800/20">
+      <div className="p-4 border-t border-white/20 dark:border-gray-800/20 space-y-2">
+        {/* Settings Button */}
         <Link href="/settings">
           <Button
             variant="ghost"
@@ -110,6 +123,33 @@ export function DesktopSidebar({ activeTab }: DesktopSidebarProps) {
             Settings
           </Button>
         </Link>
+
+        {/* Logout Button with Confirmation */}
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="ghost"
+              className="w-full justify-start hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-600 dark:hover:text-red-400 transition-all duration-200 hover:scale-105 active:scale-95 group"
+            >
+              <LogOut className="mr-3 h-4 w-4 text-gray-600 dark:text-gray-400 group-hover:text-red-500 group-hover:scale-110 transition-all duration-200" />
+              Logout
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
+              <AlertDialogDescription>
+                You will be signed out of your account and redirected to the login page.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={logout} className="bg-red-600 hover:bg-red-700 focus:ring-red-600">
+                Log out
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   )

@@ -3,7 +3,18 @@
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Heart, MapPin, X, ChevronLeft, ChevronRight, Shield } from "lucide-react"
+import {
+  Heart,
+  MapPin,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Shield,
+  Calendar,
+  MoreHorizontal,
+  Bookmark,
+  Flag,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { VerificationBadge } from "@/components/safety/verification-badge"
 import { ReportUserDialog } from "@/components/safety/report-user-dialog"
@@ -14,6 +25,8 @@ import { SafetySystem } from "@/lib/safety-system"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useSafeMode } from "@/contexts/safe-mode"
 import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 interface Roommate {
   id: string
@@ -154,7 +167,13 @@ const mockCurrentUser: UserProfile = {
   trustScore: 85,
 }
 
-export function RoommatesTab() {
+interface RoommatesTabProps {
+  searchQuery?: string
+  viewMode?: "grid" | "list"
+  filters?: any
+}
+
+export function RoommatesTab({ searchQuery, viewMode = "grid", filters }: RoommatesTabProps) {
   const router = useRouter()
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectedProfile, setSelectedProfile] = useState<Roommate | null>(null)
@@ -281,108 +300,286 @@ export function RoommatesTab() {
     return (
       <div className="h-full flex flex-col">
         <div className="flex-1 overflow-y-auto scroll-ios">
-          <div className="p-4 pb-safe grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-            {filteredRoommates.map((roommate) => (
-              <motion.div
-                key={roommate.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="rounded-xl overflow-hidden shadow-lg bg-white dark:bg-gray-800 cursor-pointer hover:shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] h-[480px] flex flex-col"
-                onClick={() => router.push(`/roommate/${roommate.id}`)}
-              >
-                <div className="relative h-64 flex-shrink-0">
-                  <img
-                    src={roommate.images[0] || "/placeholder.svg"}
-                    alt={roommate.name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute top-3 right-3">
-                    <VerificationBadge
-                      verificationLevel={roommate.verificationLevel}
-                      trustScore={roommate.trustScore}
-                      size="sm"
+          {viewMode === "grid" ? (
+            <div className="p-4 pb-safe grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+              {filteredRoommates.map((roommate) => (
+                <motion.div
+                  key={roommate.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="rounded-xl overflow-hidden shadow-lg bg-white dark:bg-gray-800 cursor-pointer hover:shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] h-[480px] flex flex-col"
+                  onClick={() => router.push(`/roommate/${roommate.id}`)}
+                >
+                  <div className="relative h-64 flex-shrink-0">
+                    <img
+                      src={roommate.images[0] || "/placeholder.svg"}
+                      alt={roommate.name}
+                      className="w-full h-full object-cover"
                     />
-                  </div>
-                  <div className="absolute top-3 left-3" onClick={(e) => e.stopPropagation()}>
-                    <ReportUserDialog userId={roommate.id} userName={roommate.name} variant="icon-only" />
-                  </div>
+                    <div className="absolute top-3 right-3">
+                      <VerificationBadge
+                        verificationLevel={roommate.verificationLevel}
+                        trustScore={roommate.trustScore}
+                        size="sm"
+                      />
+                    </div>
+                    <div className="absolute top-3 left-3" onClick={(e) => e.stopPropagation()}>
+                      <ReportUserDialog userId={roommate.id} userName={roommate.name} variant="icon-only" />
+                    </div>
 
-                  <div className="absolute bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent w-full">
-                    <h3 className="text-white font-bold text-lg line-clamp-1">
-                      {roommate.name}, {roommate.age}
-                    </h3>
-                    <div className="flex items-center justify-between">
-                      <p className="text-white/90 text-sm flex items-center line-clamp-1 max-w-[70%]">
-                        <MapPin size={12} className="mr-1 flex-shrink-0" />
-                        <span className="truncate">{roommate.location}</span>
-                      </p>
-                      <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-2 py-0.5 rounded-full text-xs font-semibold shadow-md">
-                        {Math.floor(Math.random() * 30) + 70}%
+                    <div className="absolute bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent w-full">
+                      <h3 className="text-white font-bold text-lg line-clamp-1">
+                        {roommate.name}, {roommate.age}
+                      </h3>
+                      <div className="flex items-center justify-between">
+                        <p className="text-white/90 text-sm flex items-center line-clamp-1 max-w-[70%]">
+                          <MapPin size={12} className="mr-1 flex-shrink-0" />
+                          <span className="truncate">{roommate.location}</span>
+                        </p>
+                        <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-2 py-0.5 rounded-full text-xs font-semibold shadow-md">
+                          {Math.floor(Math.random() * 30) + 70}%
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="p-4 flex-1 flex flex-col">
-                  <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-3 mb-3 flex-1">{roommate.bio}</p>
+                  <div className="p-4 flex-1 flex flex-col">
+                    <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-3 mb-3 flex-1">{roommate.bio}</p>
 
-                  <div className="space-y-2 mb-3">
-                    {roommate.interests.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {roommate.interests.slice(0, 3).map((interest) => (
-                          <Badge
-                            key={interest}
-                            variant="secondary"
-                            className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
-                          >
-                            {interest}
-                          </Badge>
-                        ))}
-                        {roommate.interests.length > 3 && (
-                          <Badge
-                            variant="secondary"
-                            className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
-                          >
-                            +{roommate.interests.length - 3}
-                          </Badge>
-                        )}
-                      </div>
-                    )}
-                    {roommate.lifestyleTags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {roommate.lifestyleTags.slice(0, 2).map((tag) => (
-                          <Badge
-                            key={tag}
-                            className="bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700 dark:from-purple-900/30 dark:to-pink-900/30 dark:text-purple-300 text-xs px-2 py-0.5"
-                          >
-                            {tag}
-                          </Badge>
-                        ))}
-                        {roommate.lifestyleTags.length > 2 && (
-                          <Badge className="bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700 dark:from-purple-900/30 dark:to-pink-900/30 dark:text-purple-300 text-xs px-2 py-0.5">
-                            +{roommate.lifestyleTags.length - 2}
-                          </Badge>
-                        )}
-                      </div>
-                    )}
+                    <div className="space-y-2 mb-3">
+                      {roommate.interests.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {roommate.interests.slice(0, 3).map((interest) => (
+                            <Badge
+                              key={interest}
+                              variant="secondary"
+                              className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+                            >
+                              {interest}
+                            </Badge>
+                          ))}
+                          {roommate.interests.length > 3 && (
+                            <Badge
+                              variant="secondary"
+                              className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                            >
+                              +{roommate.interests.length - 3}
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                      {roommate.lifestyleTags.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {roommate.lifestyleTags.slice(0, 2).map((tag) => (
+                            <Badge
+                              key={tag}
+                              className="bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700 dark:from-purple-900/30 dark:to-pink-900/30 dark:text-purple-300 text-xs px-2 py-0.5"
+                            >
+                              {tag}
+                            </Badge>
+                          ))}
+                          {roommate.lifestyleTags.length > 2 && (
+                            <Badge className="bg-gradient-to-r from-purple-100 to-pink-100 text-purple-700 dark:from-purple-900/30 dark:to-pink-900/30 dark:text-purple-300 text-xs px-2 py-0.5">
+                              +{roommate.lifestyleTags.length - 2}
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex justify-between items-center text-sm pt-2 border-t border-gray-100 dark:border-gray-700 mt-auto">
+                      <span className="font-semibold text-green-600 bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded-md text-xs">
+                        ${roommate.budget[0]}-${roommate.budget[1]}
+                      </span>
+                      <span className="text-gray-500 text-xs line-clamp-1">{roommate.moveInDate}</span>
+                    </div>
                   </div>
+                </motion.div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-4 space-y-4">
+              {filteredRoommates.map((roommate, index) => {
+                const compatibility = MatchingAlgorithm.calculateCompatibility(
+                  mockCurrentUser,
+                  {
+                    id: roommate.id,
+                    age: roommate.age,
+                    budget: (roommate.budget[0] + roommate.budget[1]) / 2,
+                    location: roommate.location,
+                    lifestyle: {
+                      cleanliness:
+                        roommate.preferences.cleanliness === "Very Clean"
+                          ? 9
+                          : roommate.preferences.cleanliness === "Clean"
+                            ? 7
+                            : 5,
+                      socialLevel:
+                        roommate.preferences.lifestyle === "Social"
+                          ? 8
+                          : roommate.preferences.lifestyle === "Quiet"
+                            ? 3
+                            : 5,
+                      workFromHome: true,
+                      petFriendly: roommate.preferences.petFriendly,
+                      smoking: roommate.preferences.smoking,
+                    },
+                    interests: roommate.interests,
+                    verificationLevel: roommate.verificationLevel,
+                    trustScore: roommate.trustScore,
+                  },
+                  mockCurrentUserPreferences,
+                )
 
-                  <div className="flex justify-between items-center text-sm pt-2 border-t border-gray-100 dark:border-gray-700 mt-auto">
-                    <span className="font-semibold text-green-600 bg-green-50 dark:bg-green-900/30 px-2 py-1 rounded-md text-xs">
-                      ${roommate.budget[0]}-${roommate.budget[1]}
-                    </span>
-                    <span className="text-gray-500 text-xs line-clamp-1">{roommate.moveInDate}</span>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+                return (
+                  <motion.div
+                    key={roommate.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: index * 0.1 }}
+                    className="cursor-pointer"
+                    onClick={() => router.push(`/roommate/${roommate.id}`)}
+                  >
+                    <Card className="overflow-hidden bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300 flex flex-col sm:flex-row h-auto sm:h-64">
+                      <div className="relative w-full sm:w-80 h-48 sm:h-full flex-shrink-0">
+                        <img
+                          src={roommate.images[0] || "/placeholder.svg"}
+                          alt={roommate.name}
+                          className="w-full h-full object-cover"
+                        />
+
+                        <div className="absolute top-3 left-3">
+                          <VerificationBadge
+                            verificationLevel={roommate.verificationLevel}
+                            trustScore={roommate.trustScore}
+                            size="sm"
+                          />
+                        </div>
+
+                        <div className="absolute top-3 right-3">
+                          <Badge className="bg-gradient-to-r from-green-500 to-emerald-500 text-white text-xs font-semibold">
+                            {Math.round(compatibility * 100)}%
+                          </Badge>
+                        </div>
+
+                        <div className="absolute bottom-3 left-3">
+                          <Badge className="bg-black/70 text-white font-bold text-xs">
+                            ${roommate.budget[0]}-${roommate.budget[1]}
+                          </Badge>
+                        </div>
+                      </div>
+
+                      <div className="flex-1 p-4 flex flex-col justify-between">
+                        <div className="flex items-start justify-between mb-2">
+                          <div className="flex-1">
+                            <h3 className="text-lg font-bold">
+                              {roommate.name}, {roommate.age}
+                            </h3>
+                            <div className="flex items-center text-gray-600 dark:text-gray-400 mb-2">
+                              <MapPin size={14} className="mr-1 flex-shrink-0" />
+                              <span className="text-sm truncate max-w-[200px]">{roommate.location}</span>
+                            </div>
+                            <p className="text-gray-700 dark:text-gray-300 text-sm line-clamp-2 mb-3">{roommate.bio}</p>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <motion.button
+                              whileHover={{ scale: 1.1 }}
+                              whileTap={{ scale: 0.9 }}
+                              className="p-2"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <Heart size={20} className="text-gray-400 hover:text-red-500" />
+                            </motion.button>
+
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-8 w-8 p-0"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <MoreHorizontal size={16} />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                                  <Bookmark size={16} className="mr-2" />
+                                  Save
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={(e) => e.stopPropagation()}>
+                                  <Flag size={16} className="mr-2" />
+                                  Report
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2 mb-3">
+                          {roommate.interests.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {roommate.interests.slice(0, 4).map((interest) => (
+                                <Badge key={interest} variant="secondary" className="text-xs px-2 py-0.5">
+                                  {interest}
+                                </Badge>
+                              ))}
+                              {roommate.interests.length > 4 && (
+                                <Badge variant="secondary" className="text-xs px-2 py-0.5">
+                                  +{roommate.interests.length - 4}
+                                </Badge>
+                              )}
+                            </div>
+                          )}
+                          {roommate.lifestyleTags.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {roommate.lifestyleTags.slice(0, 3).map((tag) => (
+                                <Badge
+                                  key={tag}
+                                  className="bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 text-xs px-2 py-0.5"
+                                >
+                                  {tag}
+                                </Badge>
+                              ))}
+                              {roommate.lifestyleTags.length > 3 && (
+                                <Badge className="bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 text-xs px-2 py-0.5">
+                                  +{roommate.lifestyleTags.length - 3}
+                                </Badge>
+                              )}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-gray-100 dark:border-gray-800 mt-auto">
+                          <div className="flex items-center text-sm text-gray-500">
+                            <Calendar size={14} className="mr-1" />
+                            <span>Available {roommate.moveInDate}</span>
+                          </div>
+
+                          <Button
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              router.push(`/roommate/${roommate.id}`)
+                            }}
+                            className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 transition-all duration-200"
+                          >
+                            View Profile
+                          </Button>
+                        </div>
+                      </div>
+                    </Card>
+                  </motion.div>
+                )
+              })}
+            </div>
+          )}
         </div>
       </div>
     )
   }
 
-  // Mobile View
   return (
     <div className="h-full overflow-hidden relative">
       <AnimatePresence>
@@ -462,7 +659,7 @@ export function RoommatesTab() {
                     <h4 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Interests</h4>
                     <div className="flex flex-wrap gap-2">
                       {currentRoommate.interests.map((interest) => (
-                        <Badge key={interest} variant="secondary" className="text-xs">
+                        <Badge key={interest} variant="secondary" className="text-xs px-2 py-0.5">
                           {interest}
                         </Badge>
                       ))}
@@ -476,7 +673,7 @@ export function RoommatesTab() {
                       {currentRoommate.lifestyleTags.map((tag) => (
                         <Badge
                           key={tag}
-                          className="bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 text-xs"
+                          className="bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300 text-xs px-2 py-0.5"
                         >
                           {tag}
                         </Badge>
