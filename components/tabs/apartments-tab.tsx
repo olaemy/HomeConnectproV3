@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Heart, MapPin, BedDouble, Bath, Square, Calendar, Building, MessageCircle } from "lucide-react"
+import { Heart, MapPin, BedDouble, Bath, Square, Calendar, Building } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -345,44 +345,7 @@ export function ApartmentsTab({
                             />
                           </div>
 
-                          <div className="absolute bottom-2 left-2">
-                            {manager.verified && manager.isAgent && (
-                              <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-semibold px-2 py-1 shadow-md text-xs">
-                                <Building size={10} className="mr-1" />✓ Agent
-                              </Badge>
-                            )}
-                            {manager.verified && !manager.isAgent && (
-                              <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold px-2 py-1 shadow-md text-xs">
-                                <Building size={10} className="mr-1" />✓ Manager
-                              </Badge>
-                            )}
-                            {!manager.verified && (
-                              <Badge className="bg-gradient-to-r from-gray-500 to-gray-600 text-white font-semibold px-2 py-1 shadow-md text-xs">
-                                <Building size={10} className="mr-1" />
-                                Manager
-                              </Badge>
-                            )}
-                          </div>
-
                           <div className="absolute bottom-2 right-2 flex items-center space-x-1">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                // Handle save functionality
-                              }}
-                              className="min-w-[44px] min-h-[44px] p-2 bg-black/20 hover:bg-black/30 rounded-full transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center"
-                              title="Save"
-                            >
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="text-white">
-                                <path
-                                  d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                            </button>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation()
@@ -395,51 +358,6 @@ export function ApartmentsTab({
                                 size={16}
                                 className={`${apartment.liked ? "fill-current text-red-500" : "text-white"} transition-colors duration-200`}
                               />
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                // Handle share functionality
-                              }}
-                              className="min-w-[44px] min-h-[44px] p-2 bg-black/20 hover:bg-black/30 rounded-full transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center"
-                              title="Share"
-                            >
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="text-white">
-                                <path
-                                  d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                                <polyline
-                                  points="16,6 12,2 8,6"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                                <line
-                                  x1="12"
-                                  y1="2"
-                                  x2="12"
-                                  y2="15"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </svg>
-                            </button>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                handleContactManager(apartment.manager_id, "chat")
-                              }}
-                              className="min-w-[44px] min-h-[44px] p-2 bg-black/20 hover:bg-black/30 rounded-full transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center"
-                              title="Chat"
-                            >
-                              <MessageCircle size={16} className="text-white" />
                             </button>
                           </div>
 

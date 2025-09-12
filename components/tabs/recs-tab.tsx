@@ -2,20 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { motion } from "framer-motion"
-import {
-  Heart,
-  MessageCircle,
-  MapPin,
-  Calendar,
-  Star,
-  Filter,
-  Wifi,
-  Dumbbell,
-  Car,
-  Bookmark,
-  Share2,
-  Sparkles,
-} from "lucide-react"
+import { Heart, MapPin, Calendar, Star, Filter, Wifi, Dumbbell, Car, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
@@ -412,16 +399,6 @@ export function RecsTab() {
                     </div>
 
                     <div className="flex space-x-2">
-                      <Button variant="ghost" size="sm" className="hover:bg-purple-50 dark:hover:bg-purple-900/20">
-                        <Bookmark size={16} />
-                      </Button>
-                      <Button variant="ghost" size="sm" className="hover:bg-purple-50 dark:hover:bg-purple-900/20">
-                        <Share2 size={16} />
-                      </Button>
-                      <Button variant="outline" size="sm" className="hover:border-purple-300 bg-transparent">
-                        <MessageCircle size={16} className="mr-1" />
-                        Chat
-                      </Button>
                       <Button
                         size="sm"
                         className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 transition-all duration-200"
