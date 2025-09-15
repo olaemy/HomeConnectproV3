@@ -3,8 +3,6 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Heart, Plus, MessageCircle, User, Settings, Building2, Search, Home, LogOut } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { CityLogo } from "@/components/ui/city-logo"
 import { useRole } from "@/hooks/use-role"
 import {
   AlertDialog,
@@ -65,92 +63,105 @@ export function DesktopSidebar({ activeTab }: DesktopSidebarProps) {
   }
 
   return (
-    <div className="w-64 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border-r border-white/20 dark:border-gray-800/20 h-full flex flex-col">
-      {/* Logo */}
-      <div className="p-6 border-b border-white/20 dark:border-gray-800/20">
-        <Link href="/discover" className="flex items-center group">
-          <CityLogo className="text-purple-600 mr-2 transition-all duration-200 group-hover:scale-110" size={32} />
-          <span className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-            HouseApp
-          </span>
-        </Link>
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 p-4">
-        <div className="space-y-2">
+    <aside className="fixed left-0 top-16 w-64 h-[calc(100vh-4rem)] overflow-y-auto border-r bg-white flex flex-col">
+      <nav className="flex-1 p-4 overflow-y-auto">
+        <ul className="space-y-2">
           {navigation.map((item) => {
             const isActive = isActiveRoute(item.href)
 
             return (
-              <Link key={item.id} href={item.href}>
-                <Button
-                  variant={isActive ? "default" : "ghost"}
-                  className={`w-full justify-start transition-all duration-200 group ${
-                    isActive
-                      ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25 hover:shadow-xl hover:shadow-purple-500/40 hover:scale-105 active:scale-95"
-                      : "hover:bg-gradient-to-r hover:from-purple-500/10 hover:to-pink-500/10 hover:text-purple-600 dark:hover:text-purple-400 hover:scale-105 active:scale-95"
-                  }`}
-                  data-active={isActive}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  {item.icon && (
-                    <item.icon
-                      className={`mr-3 h-4 w-4 transition-all duration-200 ${
-                        isActive
-                          ? "text-white"
-                          : "text-gray-600 dark:text-gray-400 group-hover:text-purple-500 group-hover:scale-110"
-                      }`}
-                    />
-                  )}
-                  {item.label}
-                  {isActive && <div className="absolute inset-0 bg-white/10 rounded-md pointer-events-none" />}
-                </Button>
-              </Link>
+              <li key={item.id} className="group">
+                <Link href={item.href}>
+                  <a
+                    className={`
+                    flex items-center gap-3 px-3 py-2 rounded-lg
+                    border border-transparent
+                    hover:border-muted
+                    hover:bg-muted/30
+                    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30
+                    transition-colors
+                    ${
+                      isActive
+                        ? "bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg shadow-purple-500/25 border-purple-500/20"
+                        : "text-gray-700 dark:text-gray-300"
+                    }
+                  `}
+                  >
+                    {item.icon && (
+                      <item.icon
+                        className={`h-4 w-4 transition-colors ${
+                          isActive ? "text-white" : "text-gray-600 dark:text-gray-400 group-hover:text-purple-500"
+                        }`}
+                      />
+                    )}
+                    {item.label}
+                  </a>
+                </Link>
+              </li>
             )
           })}
-        </div>
+        </ul>
       </nav>
 
-      <div className="p-4 border-t border-white/20 dark:border-gray-800/20 space-y-2">
+      <div className="p-4 border-t border-white/20 dark:border-gray-800/20 space-y-2 flex-shrink-0">
         {/* Settings Button */}
-        <Link href="/settings">
-          <Button
-            variant="ghost"
-            className="w-full justify-start hover:bg-gradient-to-r hover:from-purple-500/10 hover:to-pink-500/10 hover:text-purple-600 dark:hover:text-purple-400 transition-all duration-200 hover:scale-105 active:scale-95 group"
-          >
-            <Settings className="mr-3 h-4 w-4 text-gray-600 dark:text-gray-400 group-hover:text-purple-500 group-hover:scale-110 transition-all duration-200" />
-            Settings
-          </Button>
-        </Link>
+        <ul className="space-y-2">
+          <li className="group">
+            <Link href="/settings">
+              <a
+                className="
+                flex items-center gap-3 px-3 py-2 rounded-lg
+                border border-transparent
+                hover:border-muted
+                hover:bg-muted/30
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30
+                transition-colors
+                text-gray-700 dark:text-gray-300
+              "
+              >
+                <Settings className="h-4 w-4 text-gray-600 dark:text-gray-400 group-hover:text-purple-500 transition-colors" />
+                Settings
+              </a>
+            </Link>
+          </li>
 
-        {/* Logout Button with Confirmation */}
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button
-              variant="ghost"
-              className="w-full justify-start hover:bg-red-50 dark:hover:bg-red-950/20 hover:text-red-600 dark:hover:text-red-400 transition-all duration-200 hover:scale-105 active:scale-95 group"
-            >
-              <LogOut className="mr-3 h-4 w-4 text-gray-600 dark:text-gray-400 group-hover:text-red-500 group-hover:scale-110 transition-all duration-200" />
-              Logout
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
-              <AlertDialogDescription>
-                You will be signed out of your account and redirected to the login page.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={logout} className="bg-red-600 hover:bg-red-700 focus:ring-red-600">
-                Log out
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          {/* Logout Button with Confirmation */}
+          <li className="group">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button
+                  className="
+                  w-full flex items-center gap-3 px-3 py-2 rounded-lg
+                  border border-transparent
+                  hover:border-red-200 dark:hover:border-red-800
+                  hover:bg-red-50 dark:hover:bg-red-950/20
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30
+                  transition-colors
+                  text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400
+                "
+                >
+                  <LogOut className="h-4 w-4 text-gray-600 dark:text-gray-400 group-hover:text-red-500 transition-colors" />
+                  Logout
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you sure you want to log out?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    You will be signed out of your account and redirected to the login page.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={logout} className="bg-red-600 hover:bg-red-700 focus:ring-red-600">
+                    Log out
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </li>
+        </ul>
       </div>
-    </div>
+    </aside>
   )
 }

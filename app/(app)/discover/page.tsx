@@ -52,7 +52,7 @@ export default function DiscoverPage() {
   return (
     <div className="h-full flex flex-col">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col">
-        <div className="sticky top-0 z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-200/20">
+        <section className="sticky top-[calc(var(--app-header-h))] z-40 bg-background/80 backdrop-blur border-b">
           <div className="p-4 space-y-4">
             {/* Search and View Controls */}
             <div className="flex items-center space-x-3">
@@ -69,7 +69,7 @@ export default function DiscoverPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setShowFilters(!showFilters)}
-                className={`bg-transparent h-11 px-4 ${showFilters ? "bg-purple-50 border-purple-200 text-purple-700" : ""}`}
+                className={`hover-stable h-11 px-4 ${showFilters ? "bg-purple-50 border-purple-200 text-purple-700" : ""}`}
               >
                 <SlidersHorizontal size={16} className="mr-2" />
                 Filters
@@ -84,7 +84,7 @@ export default function DiscoverPage() {
                   variant={viewMode === "grid" ? "default" : "ghost"}
                   size="sm"
                   onClick={() => setViewMode("grid")}
-                  className="h-9 px-3"
+                  className="icon-button-stable"
                 >
                   <Grid3X3 size={16} />
                 </Button>
@@ -92,7 +92,7 @@ export default function DiscoverPage() {
                   variant={viewMode === "list" ? "default" : "ghost"}
                   size="sm"
                   onClick={() => setViewMode("list")}
-                  className="h-9 px-3"
+                  className="icon-button-stable"
                 >
                   <List size={16} />
                 </Button>
@@ -163,7 +163,7 @@ export default function DiscoverPage() {
             </AnimatePresence>
           </div>
 
-          <div className="sticky top-[calc(var(--topbar-height)+8px)] z-30 bg-background/80 backdrop-blur px-4 pb-4">
+          <div className="px-4 pb-4">
             <TabsList className="grid w-full grid-cols-2 bg-white/70 dark:bg-slate-900/40 border border-gray-200/60">
               <TabsTrigger
                 value="properties"
@@ -189,14 +189,18 @@ export default function DiscoverPage() {
               </TabsTrigger>
             </TabsList>
           </div>
-        </div>
+        </section>
 
         <div className="flex-1 overflow-hidden">
           <TabsContent value="properties" className="h-full m-0">
-            <ApartmentsTab searchQuery={searchQuery} viewMode={viewMode} filters={filters} />
+            <div className="pb-20 md:pb-0 mobile-safe-pb">
+              <ApartmentsTab searchQuery={searchQuery} viewMode={viewMode} filters={filters} />
+            </div>
           </TabsContent>
           <TabsContent value="roommates" className="h-full m-0">
-            <RoommatesTab searchQuery={searchQuery} viewMode={viewMode} filters={filters} />
+            <div className="pb-20 md:pb-0 mobile-safe-pb">
+              <RoommatesTab searchQuery={searchQuery} viewMode={viewMode} filters={filters} />
+            </div>
           </TabsContent>
         </div>
       </Tabs>

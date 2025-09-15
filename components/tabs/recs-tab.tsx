@@ -179,18 +179,13 @@ export function RecsTab() {
   return (
     <div className="h-full flex flex-col max-w-5xl mx-auto">
       {/* Enhanced Header with Filters */}
-      <div className="sticky top-0 z-10 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-b border-gray-200/20 dark:border-gray-800/20">
+      <section className="sticky top-[calc(var(--app-header-h))] z-40 bg-background/80 backdrop-blur border-b">
         <div className="p-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
               Recommendations
             </h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowFilters(!showFilters)}
-              className="hover:bg-purple-50 dark:hover:bg-purple-900/20"
-            >
+            <Button variant="ghost" size="sm" onClick={() => setShowFilters(!showFilters)} className="hover-stable">
               <Filter size={20} />
             </Button>
           </div>
@@ -205,7 +200,7 @@ export function RecsTab() {
               <button
                 key={tab.id}
                 onClick={() => setFilter(tab.id as any)}
-                className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all duration-200 ${
+                className={`flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all duration-200 hover-stable ${
                   filter === tab.id
                     ? "bg-white dark:bg-gray-700 shadow-md text-purple-600 dark:text-purple-400"
                     : "text-gray-600 dark:text-gray-400 hover:text-purple-500"
@@ -283,10 +278,10 @@ export function RecsTab() {
             </motion.div>
           )}
         </div>
-      </div>
+      </section>
 
       {/* Recommendations List */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 pb-20 md:pb-4 mobile-safe-pb space-y-4">
         {filteredRecommendations.map((rec, index) => (
           <motion.div
             key={rec.id}

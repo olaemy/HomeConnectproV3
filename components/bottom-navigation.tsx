@@ -109,10 +109,8 @@ export function BottomNavigation({ activeTab }: BottomNavigationProps) {
 
   return (
     <>
-      <div className="relative">
-        <div className="absolute inset-0 glass-effect" />
-
-        <nav className="relative flex items-center justify-around px-2 py-3 pb-safe">
+      <nav className="fixed bottom-0 inset-x-0 z-50 bg-background/80 backdrop-blur border-t supports-[backdrop-filter]:bg-background/60">
+        <div className="flex items-center justify-around px-2 py-3 mobile-safe-pb">
           {tabs.map((tab) => {
             const isActive = isActiveRoute(tab.href)
             const IconComponent = isActive ? tab.activeIcon : tab.icon
@@ -193,8 +191,8 @@ export function BottomNavigation({ activeTab }: BottomNavigationProps) {
               </div>
             )
           })}
-        </nav>
-      </div>
+        </div>
+      </nav>
 
       <RoleSelectionModal isOpen={isRoleModalOpen} onClose={() => setIsRoleModalOpen(false)} />
     </>

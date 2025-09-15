@@ -301,7 +301,7 @@ export function RoommatesTab({ searchQuery, viewMode = "grid", filters }: Roomma
       <div className="h-full flex flex-col">
         <div className="flex-1 overflow-y-auto scroll-ios">
           {viewMode === "grid" ? (
-            <div className="p-4 pb-safe grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+            <div className="p-4 pb-20 md:pb-4 mobile-safe-pb grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
               {filteredRoommates.map((roommate) => (
                 <motion.div
                   key={roommate.id}
@@ -398,7 +398,7 @@ export function RoommatesTab({ searchQuery, viewMode = "grid", filters }: Roomma
               ))}
             </div>
           ) : (
-            <div className="p-4 space-y-4">
+            <div className="p-4 pb-20 md:pb-4 mobile-safe-pb space-y-4">
               {filteredRoommates.map((roommate, index) => {
                 const compatibility = MatchingAlgorithm.calculateCompatibility(
                   mockCurrentUser,
@@ -646,7 +646,7 @@ export function RoommatesTab({ searchQuery, viewMode = "grid", filters }: Roomma
                 </div>
               </div>
             </div>
-            <div className="flex-1 p-4 bg-white dark:bg-gray-900 overflow-y-auto">
+            <div className="flex-1 p-4 pb-20 md:pb-4 mobile-safe-pb bg-white dark:bg-gray-900 overflow-y-auto">
               {compatibility && (
                 <div className="mb-4">
                   <CompatibilityDisplay compatibility={compatibility} />

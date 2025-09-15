@@ -8,6 +8,7 @@ import { DesktopSidebar } from "@/components/desktop-sidebar"
 import { Header } from "@/components/header"
 import { DevRoleSwitcher } from "@/components/dev-role-switcher"
 import { RolePreviewBanner } from "@/components/role-preview-banner"
+import { LayoutDebugPanel } from "@/components/layout-debug-panel"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useAuth } from "@/hooks/use-auth"
 import { useRole } from "@/hooks/use-role"
@@ -72,16 +73,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (isDesktop) {
     return (
-      <div className="min-h-screen w-full flex bg-gray-50 dark:bg-gray-900/50">
+      <div className="bg-gray-50 dark:bg-gray-900/50">
+        <Header />
         <DesktopSidebar activeTab={activeTab} />
-        <main className="flex-1 flex flex-col overflow-hidden">
-          <Header />
-          <div className="flex-1 overflow-y-auto">
-            <div className="container mx-auto px-3 md:px-6 lg:px-8">{children}</div>
-          </div>
+
+        <main className="app-main">
+          <div className="container mx-auto px-3 md:px-6 lg:px-8 pb-8">{children}</div>
         </main>
+
         <DevRoleSwitcher />
         <RolePreviewBanner />
+        <LayoutDebugPanel />
       </div>
     )
   }
@@ -89,10 +91,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col h-screen max-w-md mx-auto bg-white dark:bg-gray-900 border-x border-gray-200 dark:border-gray-800 shadow-2xl">
       <Header />
-      <main className="flex-1 overflow-hidden">{children}</main>
-      <BottomNavigation activeTab={activeTab} />
+      <main className="app-main mobile-safe-pb">
+        <div className="px-4">{children}</div>
+      </main>
+      <div className="fixed bottom-0 inset-x-0 z-50 max-w-md mx-auto">
+        <BottomNavigation activeTab={activeTab} />
+      </div>
       <DevRoleSwitcher />
       <RolePreviewBanner />
+      <LayoutDebugPanel />
     </div>
   )
 }

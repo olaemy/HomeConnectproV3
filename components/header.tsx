@@ -15,45 +15,41 @@ export function Header() {
   const isDesktop = useMediaQuery("(min-width: 1024px)")
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-14 max-w-screen-2xl items-center">
-        {isDesktop ? (
-          <div className="flex-1" />
+    <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b z-50 flex items-center px-4">
+      <div className="flex items-center">
+        <Link href="/discover" className="flex items-center group">
+          <CityLogo className="text-purple-600 mr-2 transition-all duration-200 group-hover:scale-110" size={32} />
+          <span className="text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+            HouseApp
+          </span>
+        </Link>
+      </div>
+
+      <div className="flex items-center ml-auto">
+        {isLoading ? (
+          <div className="w-24 h-6 bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse" />
+        ) : user ? (
+          <>
+            <HeaderSafeModeToggle />
+            <Link href="/announcements">
+              <Button variant="ghost" size="sm" className="relative icon-button-stable">
+                <Megaphone size={20} />
+              </Button>
+            </Link>
+            <Link href="/my-reminders">
+              <Button variant="ghost" size="sm" className="relative icon-button-stable">
+                <Clock size={20} />
+              </Button>
+            </Link>
+            <NotificationDropdown hasNotifications={true} />
+            <UserDropdownMenu />
+          </>
         ) : (
-          <div className="mr-4 flex items-center pl-4">
-            <a href="/" className="flex items-center space-x-2">
-              <CityLogo className="text-purple-600" size={24} />
-              <span className="font-bold">HouseApp</span>
-            </a>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost">Sign In</Button>
+            <Button>Get Started</Button>
           </div>
         )}
-
-        <div className="flex items-center ml-auto pr-4">
-          {isLoading ? (
-            <div className="w-24 h-6 bg-gray-200 dark:bg-gray-700 rounded-md animate-pulse" />
-          ) : user ? (
-            <>
-              <HeaderSafeModeToggle />
-              <Link href="/announcements">
-                <Button variant="ghost" size="sm" className="relative">
-                  <Megaphone size={20} />
-                </Button>
-              </Link>
-              <Link href="/my-reminders">
-                <Button variant="ghost" size="sm" className="relative">
-                  <Clock size={20} />
-                </Button>
-              </Link>
-              <NotificationDropdown hasNotifications={true} />
-              <UserDropdownMenu />
-            </>
-          ) : (
-            <div className="flex items-center gap-2">
-              <Button variant="ghost">Sign In</Button>
-              <Button>Get Started</Button>
-            </div>
-          )}
-        </div>
       </div>
     </header>
   )

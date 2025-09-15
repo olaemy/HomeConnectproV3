@@ -636,14 +636,14 @@ export default function MyPropertiesModule() {
     <WithRoleHint requiredRoles={["manager", "owner"]}>
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-20">
+          <section className="sticky top-[calc(var(--app-header-h))] z-40 bg-background/80 backdrop-blur border-b">
             <div className="px-4 sm:px-6 py-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-bold">My Properties</h1>
                   <p className="text-sm text-gray-600 dark:text-gray-400">Professional property management</p>
                 </div>
-                <Button className="bg-purple-600 hover:bg-purple-700 min-h-[44px]">
+                <Button className="bg-purple-600 hover:bg-purple-700 min-h-[44px] hover-stable">
                   <Plus className="w-4 h-4 mr-2" />
                   Add Property
                 </Button>
@@ -654,39 +654,39 @@ export default function MyPropertiesModule() {
               <div className="px-4 sm:px-6">
                 <div className="overflow-x-auto">
                   <TabsList className="grid grid-cols-9 h-12 bg-gray-100 dark:bg-gray-700 min-w-[800px] sm:min-w-0">
-                    <TabsTrigger value="overview" className="text-xs sm:text-sm min-h-[44px]">
+                    <TabsTrigger value="overview" className="text-xs sm:text-sm min-h-[44px] hover-stable">
                       <BarChart3 className="w-4 h-4 mr-1 sm:mr-2" />
                       <span className="hidden sm:inline">Overview</span>
                     </TabsTrigger>
-                    <TabsTrigger value="properties" className="text-xs sm:text-sm min-h-[44px]">
+                    <TabsTrigger value="properties" className="text-xs sm:text-sm min-h-[44px] hover-stable">
                       <Building2 className="w-4 h-4 mr-1 sm:mr-2" />
                       <span className="hidden sm:inline">Properties</span>
                     </TabsTrigger>
-                    <TabsTrigger value="tenants" className="text-xs sm:text-sm min-h-[44px]">
+                    <TabsTrigger value="tenants" className="text-xs sm:text-sm min-h-[44px] hover-stable">
                       <Users className="w-4 h-4 mr-1 sm:mr-2" />
                       <span className="hidden sm:inline">Tenants</span>
                     </TabsTrigger>
-                    <TabsTrigger value="house-groups" className="text-xs sm:text-sm min-h-[44px]">
+                    <TabsTrigger value="house-groups" className="text-xs sm:text-sm min-h-[44px] hover-stable">
                       <MessageCircle className="w-4 h-4 mr-1 sm:mr-2" />
                       <span className="hidden sm:inline">Groups</span>
                     </TabsTrigger>
-                    <TabsTrigger value="reminders" className="text-xs sm:text-sm min-h-[44px]">
+                    <TabsTrigger value="reminders" className="text-xs sm:text-sm min-h-[44px] hover-stable">
                       <Bell className="w-4 h-4 mr-1 sm:mr-2" />
                       <span className="hidden sm:inline">Reminders</span>
                     </TabsTrigger>
-                    <TabsTrigger value="broadcasts" className="text-xs sm:text-sm min-h-[44px]">
+                    <TabsTrigger value="broadcasts" className="text-xs sm:text-sm min-h-[44px] hover-stable">
                       <Megaphone className="w-4 h-4 mr-1 sm:mr-2" />
                       <span className="hidden sm:inline">Broadcasts</span>
                     </TabsTrigger>
-                    <TabsTrigger value="maintenance" className="text-xs sm:text-sm min-h-[44px]">
+                    <TabsTrigger value="maintenance" className="text-xs sm:text-sm min-h-[44px] hover-stable">
                       <Wrench className="w-4 h-4 mr-1 sm:mr-2" />
                       <span className="hidden sm:inline">Maintenance</span>
                     </TabsTrigger>
-                    <TabsTrigger value="leads" className="text-xs sm:text-sm min-h-[44px]">
+                    <TabsTrigger value="leads" className="text-xs sm:text-sm min-h-[44px] hover-stable">
                       <Target className="w-4 h-4 mr-1 sm:mr-2" />
                       <span className="hidden sm:inline">Leads</span>
                     </TabsTrigger>
-                    <TabsTrigger value="settings" className="text-xs sm:text-sm min-h-[44px]">
+                    <TabsTrigger value="settings" className="text-xs sm:text-sm min-h-[44px] hover-stable">
                       <Settings className="w-4 h-4 mr-1 sm:mr-2" />
                       <span className="hidden sm:inline">Settings</span>
                     </TabsTrigger>
@@ -694,7 +694,7 @@ export default function MyPropertiesModule() {
                 </div>
               </div>
             </Tabs>
-          </div>
+          </section>
 
           <div className="h-[calc(100vh-200px)] overflow-y-auto scroll-ios">
             <div className="p-4 sm:p-6 pb-safe">{renderContent()}</div>

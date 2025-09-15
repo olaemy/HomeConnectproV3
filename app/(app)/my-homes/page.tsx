@@ -50,7 +50,7 @@ export default function MyHomesPage() {
       <WithRoleHint requiredRoles={["tenant"]}>
         <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pb-safe">
           {/* Header */}
-          <div className="bg-white/80 backdrop-blur-sm border-b sticky top-0 z-40">
+          <section className="sticky top-[calc(var(--app-header-h))] z-40 bg-background/80 backdrop-blur border-b">
             <div className="max-w-7xl mx-auto px-4 py-4">
               <div className="flex items-center justify-between">
                 <div>
@@ -59,13 +59,13 @@ export default function MyHomesPage() {
                   </h1>
                   <p className="text-muted-foreground">Manage your rental properties</p>
                 </div>
-                <Button size="sm" className="bg-gradient-to-r from-purple-600 to-pink-600">
+                <Button size="sm" className="bg-gradient-to-r from-purple-600 to-pink-600 hover-stable">
                   <Bell className="h-4 w-4 mr-2" />
                   Notifications
                 </Button>
               </div>
             </div>
-          </div>
+          </section>
 
           {/* Empty State */}
           <div className="container mx-auto px-4 py-12">
@@ -126,7 +126,7 @@ export default function MyHomesPage() {
     <WithRoleHint requiredRoles={["tenant"]}>
       <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 pb-safe">
         {/* Header */}
-        <div className="bg-white/80 backdrop-blur-sm border-b sticky top-0 z-40">
+        <section className="sticky top-[calc(var(--app-header-h))] z-40 bg-background/80 backdrop-blur border-b">
           <div className="max-w-7xl mx-auto px-4 py-4">
             <div className="flex items-center justify-between">
               <div>
@@ -135,13 +135,13 @@ export default function MyHomesPage() {
                 </h1>
                 <p className="text-muted-foreground">Manage your rental properties</p>
               </div>
-              <Button size="sm" className="bg-gradient-to-r from-purple-600 to-pink-600">
+              <Button size="sm" className="bg-gradient-to-r from-purple-600 to-pink-600 hover-stable">
                 <Bell className="h-4 w-4 mr-2" />
                 Notifications
               </Button>
             </div>
           </div>
-        </div>
+        </section>
 
         <div className="max-w-7xl mx-auto px-4 py-6">
           {/* Home Selector */}
@@ -182,26 +182,30 @@ export default function MyHomesPage() {
 
           {/* Main Content */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:grid-cols-6">
-              <TabsTrigger value="dashboard" className="text-xs">
-                Dashboard
-              </TabsTrigger>
-              <TabsTrigger value="house-group" className="text-xs">
-                House Group
-              </TabsTrigger>
-              <TabsTrigger value="maintenance" className="text-xs">
-                Maintenance
-              </TabsTrigger>
-              <TabsTrigger value="documents" className="text-xs">
-                Documents
-              </TabsTrigger>
-              <TabsTrigger value="payments" className="text-xs">
-                Payments
-              </TabsTrigger>
-              <TabsTrigger value="reminders" className="text-xs">
-                Reminders
-              </TabsTrigger>
-            </TabsList>
+            <section className="sticky top-[calc(var(--app-header-h)+80px)] z-30 bg-background/80 backdrop-blur border-b">
+              <div className="px-4 pb-4">
+                <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:grid-cols-6">
+                  <TabsTrigger value="dashboard" className="text-xs hover-stable">
+                    Dashboard
+                  </TabsTrigger>
+                  <TabsTrigger value="house-group" className="text-xs hover-stable">
+                    House Group
+                  </TabsTrigger>
+                  <TabsTrigger value="maintenance" className="text-xs hover-stable">
+                    Maintenance
+                  </TabsTrigger>
+                  <TabsTrigger value="documents" className="text-xs hover-stable">
+                    Documents
+                  </TabsTrigger>
+                  <TabsTrigger value="payments" className="text-xs hover-stable">
+                    Payments
+                  </TabsTrigger>
+                  <TabsTrigger value="reminders" className="text-xs hover-stable">
+                    Reminders
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+            </section>
 
             {/* Dashboard Tab */}
             <TabsContent value="dashboard" className="space-y-6">
